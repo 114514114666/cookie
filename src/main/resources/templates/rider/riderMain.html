@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>小甜心配送</title>
+    <link type="text/css" rel="stylesheet" th:href="@{/css/zui.min.css}">
+    <script type="text/javascript" th:src="@{/js/jquery-3.0.0.js}"></script>
+    <script type="text/javascript" th:src="@{/js/zui.min.js}"></script>
+    <style>
+        /* ===== CSS 变量 ===== */
+        :root {
+            --primary: #f59e0b;
+            --primary-dark: #d97706;
+            --primary-light: #fbbf24;
+            --bg-body: #f3f4f6;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-light: #9ca3af;
+            --card-bg: #ffffff;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+            --radius: 12px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* ===== 全局重置 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: var(--bg-body);
+            height: 100%;
+            overflow: hidden;
+            color: var(--text-primary);
+        }
+
+        /* ===== 顶部导航栏 ===== */
+        .rider-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 52px;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            box-shadow: 0 2px 10px rgba(245,158,11,0.3);
+        }
+        .rider-header .header-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .rider-header .header-title .icon { font-size: 22px; }
+        .rider-header .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.9);
+            font-size: 13px;
+        }
+        .rider-header .header-right .rider-name {
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ===== 内容区域 ===== */
+        .rider-content {
+            position: fixed;
+            top: 52px;
+            left: 0;
+            right: 0;
+            bottom: 60px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+        .rider-content::-webkit-scrollbar { width: 0; display: none; }
+
+        /* ===== 底部Tab栏 ===== */
+        .rider-tabbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 60px;
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding-bottom: var(--safe-bottom);
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+        }
+        .rider-tabbar .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            height: 100%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: none;
+            color: var(--text-light);
+            font-size: 11px;
+            gap: 2px;
+            position: relative;
+        }
+        .rider-tabbar .tab-item .tab-icon {
+            font-size: 22px;
+            line-height: 1;
+        }
+        .rider-tabbar .tab-item.active {
+            color: var(--primary);
+        }
+        .rider-tabbar .tab-item.active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 25%;
+            right: 25%;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 0 0 2px 2px;
+        }
+        .rider-tabbar .tab-item:active {
+            opacity: 0.7;
+        }
+        .rider-tabbar .tab-item .badge-dot {
+            position: absolute;
+            top: 4px;
+            right: 50%;
+            margin-right: -24px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        /* ===== 加载动画 ===== */
+        .content-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 260px;
+            color: var(--text-light);
+            font-size: 14px;
+            gap: 12px;
+        }
+        .content-loading .loading-spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #e5e7eb;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== 通用组件 ===== */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+        .empty-state .empty-icon { font-size: 56px; margin-bottom: 12px; opacity: 0.5; }
+        .empty-state .empty-text { font-size: 15px; }
+
+        /* ===== 下拉刷新 ===== */
+        .pull-to-refresh {
+            text-align: center;
+            padding: 12px 0;
+            color: var(--text-light);
+            font-size: 13px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== 顶部导航栏 ===== -->
+    <header class="rider-header">
+        <div class="header-title">
+            <span class="icon">🛵</span>
+            <span>小甜心配送</span>
+        </div>
+        <div class="header-right">
+            <span class="rider-name" th:text="${session.rider != null ? session.rider.name : '未登录'}">
+                骑手
+            </span>
+            <span>|</span>
+            <a th:href="@{/rider/logout}" style="color:rgba(255,255,255,0.85);text-decoration:none;font-size:13px;">退出</a>
+        </div>
+    </header>
+
+    <!-- ===== 内容区域 ===== -->
+    <main class="rider-content" id="riderContent">
+        <div class="content-loading">
+            <div class="loading-spinner"></div>
+            <span>加载中...</span>
+        </div>
+    </main>
+
+    <!-- ===== 底部Tab栏 ===== -->
+    <nav class="rider-tabbar">
+        <button class="tab-item active" data-tab="home" data-url="/rider/home/fragment">
+            <span class="tab-icon">🏠</span>
+            <span>首页</span>
+        </button>
+        <button class="tab-item" data-tab="income" data-url="/rider/income/fragment">
+            <span class="tab-icon">💰</span>
+            <span>收入</span>
+        </button>
+        <button class="tab-item" data-tab="notifications" data-url="/rider/notifications/fragment">
+            <span class="tab-icon">🔔</span>
+            <span>消息通知</span>
+            <span class="badge-dot" id="notifBadge" style="display:none;"></span>
+        </button>
+        <button class="tab-item" data-tab="profile" data-url="/rider/profile/fragment">
+            <span class="tab-icon">👤</span>
+            <span>我的</span>
+        </button>
+    </nav>
+
+    <!-- ===== 隐藏的当前语言标识 ===== -->
+    <span id="currentLanguage" style="display:none;" th:text="${session.language == 'en' ? 'en' : 'zh'}">zh</span>
+
+    <script th:inline="none">
+        (function() {
+            var currentUrl = '';
+            var contentEl = document.getElementById('riderContent');
+
+            /**
+             * AJAX 加载内容片段
+             */
+            function loadContent(url) {
+                if (url === currentUrl) return;
+                currentUrl = url;
+
+                // 显示加载状态
+                contentEl.innerHTML = '<div class="content-loading"><div class="loading-spinner"></div><span>加载中...</span></div>';
+
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    dataType: 'html',
+                    success: function(html) {
+                        contentEl.innerHTML = '';
+
+                        // 临时容器解析HTML
+                        var temp = document.createElement('div');
+                        temp.innerHTML = html;
+
+                        // 提取style注入head
+                        var styles = temp.querySelectorAll('style');
+                        styles.forEach(function(style) {
+                            var node = document.createElement('style');
+                            node.textContent = style.textContent || style.innerText;
+                            document.head.appendChild(node);
+                            style.remove();
+                        });
+
+                        // 提取并暂存script
+                        var scripts = [];
+                        var scriptEls = temp.querySelectorAll('script');
+                        scriptEls.forEach(function(script) {
+                            scripts.push({
+                                type: script.type || 'text/javascript',
+                                src: script.src,
+                                text: script.textContent || script.innerText
+                            });
+                            script.remove();
+                        });
+
+                        // 插入内容
+                        contentEl.appendChild(temp);
+
+                        // 执行脚本
+                        scripts.forEach(function(s) {
+                            var script = document.createElement('script');
+                            script.type = s.type;
+                            if (s.src) {
+                                script.src = s.src;
+                            } else {
+                                script.textContent = s.text;
+                            }
+                            document.head.appendChild(script);
+                            script.onload = function() { script.remove(); };
+                        });
+                    },
+                    error: function() {
+                        contentEl.innerHTML = '<div class="empty-state"><div class="empty-icon">😵</div><div class="empty-text">加载失败，请下拉刷新重试</div></div>';
+                    }
+                });
+            }
+
+            // ===== Tab切换 =====
+            var tabs = document.querySelectorAll('.tab-item');
+            tabs.forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    // 清除所有激活
+                    tabs.forEach(function(t) { t.classList.remove('active'); });
+                    this.classList.add('active');
+
+                    var url = this.getAttribute('data-url');
+                    if (url) loadContent(url);
+                });
+            });
+
+            // ===== 页面加载完成后默认加载工作台 =====
+            document.addEventListener('DOMContentLoaded', function() {
+                var defaultTab = document.querySelector('.tab-item.active');
+                if (defaultTab) {
+                    var url = defaultTab.getAttribute('data-url');
+                    if (url) loadContent(url);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

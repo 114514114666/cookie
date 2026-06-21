@@ -1,0 +1,359 @@
+<!-- page-title: Rider Management -->
+<div id="riderListPanel">
+
+    <!-- ===== 页面标题 ===== -->
+    <div class="rider-header">
+        <div class="rider-header-left">
+            <h1 class="rider-title">
+                <span th:if="${session.language == 'en'}">🛵 Rider Management</span>
+                <span th:unless="${session.language == 'en'}">🛵 骑手管理</span>
+            </h1>
+            <p class="rider-subtitle">
+                <span th:if="${session.language == 'en'}">Manage all delivery riders</span>
+                <span th:unless="${session.language == 'en'}">管理所有配送骑手信息</span>
+            </p>
+        </div>
+        <button class="btn-rider-add" onclick="loadContent('/admin/rider/add/fragment')">
+            <span th:if="${session.language == 'en'}">+ Add Rider</span>
+            <span th:unless="${session.language == 'en'}">+ 新增骑手</span>
+        </button>
+    </div>
+
+    <!-- ===== 骑手表格 ===== -->
+    <div class="rider-table-wrap">
+        <table class="rider-table">
+            <thead>
+                <tr>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Username</span>
+                        <span th:unless="${session.language == 'en'}">账号</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Name</span>
+                        <span th:unless="${session.language == 'en'}">姓名</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Phone</span>
+                        <span th:unless="${session.language == 'en'}">手机号</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Status</span>
+                        <span th:unless="${session.language == 'en'}">状态</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Online</span>
+                        <span th:unless="${session.language == 'en'}">在线状态</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Total Deliveries</span>
+                        <span th:unless="${session.language == 'en'}">累计配送</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Created</span>
+                        <span th:unless="${session.language == 'en'}">创建时间</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Actions</span>
+                        <span th:unless="${session.language == 'en'}">操作</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 空状态 -->
+                <tr th:if="${riderList == null || riderList.isEmpty()}">
+                    <td colspan="8">
+                        <div class="rider-empty">
+                            <div class="rider-empty-icon">🛵</div>
+                            <div class="rider-empty-text">
+                                <span th:if="${session.language == 'en'}">No riders yet</span>
+                                <span th:unless="${session.language == 'en'}">暂无骑手</span>
+                            </div>
+                            <div class="rider-empty-hint">
+                                <span th:if="${session.language == 'en'}">Please add a rider first</span>
+                                <span th:unless="${session.language == 'en'}">请先新增骑手</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <!-- 数据行 -->
+                <tr th:each="rider : ${riderList}">
+                    <td th:text="${rider.username}"></td>
+                    <td th:text="${rider.name}"></td>
+                    <td th:text="${rider.phone}"></td>
+                    <td>
+                        <span th:if="${rider.status == 1}" class="rider-status-badge status-active">
+                            <span th:if="${session.language == 'en'}">Active</span>
+                            <span th:unless="${session.language == 'en'}">在职</span>
+                        </span>
+                        <span th:if="${rider.status == 0}" class="rider-status-badge status-disabled">
+                            <span th:if="${session.language == 'en'}">Disabled</span>
+                            <span th:unless="${session.language == 'en'}">禁用</span>
+                        </span>
+                    </td>
+                    <td>
+                        <span th:if="${rider.online == 1}" class="rider-online-badge online-yes">
+                            <span th:if="${session.language == 'en'}">Online</span>
+                            <span th:unless="${session.language == 'en'}">在线</span>
+                        </span>
+                        <span th:if="${rider.online == 0}" class="rider-online-badge online-no">
+                            <span th:if="${session.language == 'en'}">Offline</span>
+                            <span th:unless="${session.language == 'en'}">离线</span>
+                        </span>
+                    </td>
+                    <td th:text="${rider.totalDeliveries}"></td>
+                    <td><span class="rider-time" th:text="${rider.createTime}"></span></td>
+                    <td>
+                        <div class="rider-action-btns">
+                            <button class="btn-rider-action btn-rider-edit" th:data-rider-id="${rider.id}" onclick="loadContent('/admin/rider/edit/fragment?id=' + $(this).data('rider-id'))">
+                                <span th:if="${session.language == 'en'}">Edit</span>
+                                <span th:unless="${session.language == 'en'}">编辑</span>
+                            </button>
+                            <button th:if="${rider.status == 1}" class="btn-rider-action btn-rider-disable" th:data-rider-id="${rider.id}" onclick="toggleRiderStatus(this)">
+                                <span th:if="${session.language == 'en'}">Disable</span>
+                                <span th:unless="${session.language == 'en'}">禁用</span>
+                            </button>
+                            <button th:if="${rider.status == 0}" class="btn-rider-action btn-rider-enable" th:data-rider-id="${rider.id}" onclick="toggleRiderStatus(this)">
+                                <span th:if="${session.language == 'en'}">Enable</span>
+                                <span th:unless="${session.language == 'en'}">启用</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== 分页 ===== -->
+    <div class="rider-pagination" th:if="${riderList != null && !riderList.isEmpty()}">
+        <div class="page-info">
+            <span th:if="${session.language == 'en'}">
+                Total <b th:text="${totalCount}">0</b> records · <b th:text="${totalPages}">0</b> pages · Page <b th:text="${currentPage}">1</b>
+            </span>
+            <span th:unless="${session.language == 'en'}">
+                共 <b th:text="${totalCount}">0</b> 条 · <b th:text="${totalPages}">0</b> 页 · 第 <b th:text="${currentPage}">1</b> 页
+            </span>
+        </div>
+        <div class="page-btns">
+            <a th:if="${currentPage > 1}" class="page-btn pagination-ajax" th:href="@{/admin/rider/list/fragment(page=1)}">
+                <span th:if="${session.language == 'en'}">« First</span>
+                <span th:unless="${session.language == 'en'}">« 首页</span>
+            </a>
+            <span th:if="${currentPage <= 1}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">« First</span>
+                <span th:unless="${session.language == 'en'}">« 首页</span>
+            </span>
+            <a th:if="${currentPage > 1}" class="page-btn pagination-ajax" th:href="@{/admin/rider/list/fragment(page=${currentPage - 1})}">
+                <span th:if="${session.language == 'en'}">‹ Prev</span>
+                <span th:unless="${session.language == 'en'}">‹ 上一页</span>
+            </a>
+            <span th:if="${currentPage <= 1}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">‹ Prev</span>
+                <span th:unless="${session.language == 'en'}">‹ 上一页</span>
+            </span>
+            <span class="page-btn current" th:text="${currentPage}">1</span>
+            <a th:if="${currentPage < totalPages}" class="page-btn pagination-ajax" th:href="@{/admin/rider/list/fragment(page=${currentPage + 1})}">
+                <span th:if="${session.language == 'en'}">Next ›</span>
+                <span th:unless="${session.language == 'en'}">下一页 ›</span>
+            </a>
+            <span th:if="${currentPage >= totalPages}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">Next ›</span>
+                <span th:unless="${session.language == 'en'}">下一页 ›</span>
+            </span>
+            <a th:if="${currentPage < totalPages}" class="page-btn pagination-ajax" th:href="@{/admin/rider/list/fragment(page=${totalPages})}">
+                <span th:if="${session.language == 'en'}">Last »</span>
+                <span th:unless="${session.language == 'en'}">尾页 »</span>
+            </a>
+            <span th:if="${currentPage >= totalPages}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">Last »</span>
+                <span th:unless="${session.language == 'en'}">尾页 »</span>
+            </span>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== 骑手管理页面样式 ===== */
+#riderListPanel {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+.rider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.rider-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-topbar-title, #2c3e50);
+    margin: 0 0 4px 0;
+}
+.rider-subtitle {
+    font-size: 13px;
+    color: var(--text-submenu, #718096);
+    margin: 0;
+}
+.btn-rider-add {
+    padding: 8px 20px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.btn-rider-add:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(245,158,11,0.3);
+}
+.rider-table-wrap {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.rider-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.rider-table thead { background: #f8fafc; }
+.rider-table th {
+    padding: 12px 14px;
+    text-align: left;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.rider-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+.rider-table tbody tr:hover { background: #f8fafc; }
+.rider-table tbody tr:last-child td { border-bottom: none; }
+.rider-status-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.status-active {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+.status-disabled {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+.rider-online-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.online-yes {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+.online-no {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+.rider-time {
+    color: #64748b;
+    font-size: 12px;
+}
+.rider-action-btns {
+    display: flex;
+    gap: 6px;
+}
+.btn-rider-action {
+    padding: 5px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.btn-rider-action:hover { transform: translateY(-1px); }
+.btn-rider-edit {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+}
+.btn-rider-disable {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+}
+.btn-rider-enable {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+}
+.rider-empty {
+    text-align: center;
+    padding: 60px 20px;
+}
+.rider-empty-icon { font-size: 48px; margin-bottom: 12px; }
+.rider-empty-text { font-size: 16px; color: #94a3b8; margin-bottom: 6px; }
+.rider-empty-hint { font-size: 13px; color: #cbd5e1; }
+.rider-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding: 14px 20px;
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.rider-pagination .page-info { font-size: 13px; color: #64748b; }
+.rider-pagination .page-btns { display: flex; gap: 4px; }
+.rider-pagination .page-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #475569;
+    text-decoration: none;
+    background: #fff;
+    cursor: pointer;
+}
+.rider-pagination .page-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+.rider-pagination .page-btn.current {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+    border-color: transparent;
+}
+.rider-pagination .page-btn.disabled {
+    background: #f8fafc;
+    color: #cbd5e1;
+    border-color: #f1f5f9;
+    cursor: not-allowed;
+}
+body.dark-mode #riderListPanel .rider-title { color: #fff; }
+body.dark-mode .rider-table-wrap { background: #1e293b; }
+body.dark-mode .rider-table thead { background: #0f172a; }
+body.dark-mode .rider-table th { color: #94a3b8; border-color: #334155; }
+body.dark-mode .rider-table td { border-color: #1e293b; color: #e2e8f0; }
+body.dark-mode .rider-table tbody tr:hover { background: #0f172a; }
+body.dark-mode .rider-time { color: #94a3b8; }
+body.dark-mode .rider-pagination { background: #1e293b; }
+body.dark-mode .rider-pagination .page-btn { background: #334155; border-color: #475569; color: #94a3b8; }
+body.dark-mode .rider-pagination .page-btn:hover { background: #475569; color: #e2e8f0; }
+body.dark-mode .rider-pagination .page-btn.current { background: linear-gradient(135deg, #667eea, #764ba2); }
+body.dark-mode .rider-pagination .page-btn.disabled { background: #0f172a; color: #334155; border-color: #1e293b; }
+</style>

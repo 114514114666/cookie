@@ -1,0 +1,359 @@
+<!-- page-title: User Management -->
+<div id="userListPanel">
+    <input type="hidden" id="auditSuccessFlag" th:value="${auditSuccess}">
+    <input type="hidden" id="permissionSuccessFlag" th:value="${permissionSuccess}">
+    
+    <!-- ===== 页面标题 ===== -->
+    <div class="user-header">
+        <h1 class="user-title">
+            <span th:if="${session.language == 'en'}">User Management</span>
+            <span th:unless="${session.language == 'en'}">用户管理</span>
+        </h1>
+        <p class="user-subtitle">
+            <span th:if="${session.language == 'en'}">Manage all registered users and their permissions</span>
+            <span th:unless="${session.language == 'en'}">管理所有注册用户及其权限</span>
+        </p>
+    </div>
+
+    <!-- ===== 用户表格 ===== -->
+    <div class="user-table-wrap">
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Username</span>
+                        <span th:unless="${session.language == 'en'}">用户名</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Email</span>
+                        <span th:unless="${session.language == 'en'}">邮箱</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Name</span>
+                        <span th:unless="${session.language == 'en'}">姓名</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Phone</span>
+                        <span th:unless="${session.language == 'en'}">电话</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Address</span>
+                        <span th:unless="${session.language == 'en'}">地址</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Actions</span>
+                        <span th:unless="${session.language == 'en'}">操作</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${userList == null || userList.isEmpty()}">
+                    <td colspan="6">
+                        <div class="user-empty">
+                            <div class="user-empty-icon">&#128101;</div>
+                            <div class="user-empty-text">
+                                <span th:if="${session.language == 'en'}">No unaudited users</span>
+                                <span th:unless="${session.language == 'en'}">暂无未审核用户</span>
+                            </div>
+                            <div class="user-empty-hint">
+                                <span th:if="${session.language == 'en'}">All users have been reviewed</span>
+                                <span th:unless="${session.language == 'en'}">所有用户都已完成审核</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:each="user : ${userList}">
+                    <td class="user-cell-name" th:text="${user.username}"></td>
+                    <td th:text="${user.email}"></td>
+                    <td th:text="${user.name}"></td>
+                    <td th:text="${user.phone}"></td>
+                    <td class="user-cell-addr" th:text="${user.address}"></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn btn-audit audit-btn" th:data-user-id="${user.id}" th:data-page="${currentPage}">
+                                <span th:if="${session.language == 'en'}">Audit</span>
+                                <span th:unless="${session.language == 'en'}">审核</span>
+                            </button>
+                            <button class="btn btn-edit user-edit-btn" th:data-user-id="${user.id}" th:data-page="${currentPage}">
+                                <span th:if="${session.language == 'en'}">Edit</span>
+                                <span th:unless="${session.language == 'en'}">修改</span>
+                            </button>
+                            <button class="btn btn-freeze user-freeze-btn" th:data-user-id="${user.id}" th:data-page="${currentPage}">
+                                <span th:if="${session.language == 'en'}">Freeze</span>
+                                <span th:unless="${session.language == 'en'}">冻结</span>
+                            </button>
+                            <button class="btn btn-permission permission-btn" th:data-user-id="${user.id}" th:data-page="${currentPage}">
+                                <span th:if="${session.language == 'en'}">Permissions</span>
+                                <span th:unless="${session.language == 'en'}">权限管理</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== 分页 ===== -->
+    <div th:if="${userList != null && !userList.isEmpty()}" class="user-pagination">
+        <div class="page-info">
+            <span th:if="${session.language == 'en'}">Total <b th:text="${totalCount}">0</b> records · <b th:text="${totalPages}">0</b> pages · Page <b th:text="${currentPage}">1</b></span>
+            <span th:unless="${session.language == 'en'}">总共 <b th:text="${totalCount}">0</b> 条记录 · 共 <b th:text="${totalPages}">0</b> 页 · 当前第 <b th:text="${currentPage}">1</b> 页</span>
+        </div>
+        <div class="page-btns">
+            <a class="page-btn pagination-ajax" th:href="@{/admin/user/list/fragment(page=1)}">
+                <span th:if="${session.language == 'en'}">« First</span>
+                <span th:unless="${session.language == 'en'}">« 首页</span>
+            </a>
+            <a th:if="${currentPage > 1}" class="page-btn pagination-ajax" th:href="@{/admin/user/list/fragment(page=${currentPage - 1})}">
+                <span th:if="${session.language == 'en'}">‹ Prev</span>
+                <span th:unless="${session.language == 'en'}">‹ 上一页</span>
+            </a>
+            <span th:if="${currentPage <= 1}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">‹ Prev</span>
+                <span th:unless="${session.language == 'en'}">‹ 上一页</span>
+            </span>
+            <span class="page-btn current" th:text="${currentPage}">1</span>
+            <a th:if="${currentPage < totalPages}" class="page-btn pagination-ajax" th:href="@{/admin/user/list/fragment(page=${currentPage + 1})}">
+                <span th:if="${session.language == 'en'}">Next ›</span>
+                <span th:unless="${session.language == 'en'}">下一页 ›</span>
+            </a>
+            <span th:if="${currentPage >= totalPages}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">Next ›</span>
+                <span th:unless="${session.language == 'en'}">下一页 ›</span>
+            </span>
+            <a class="page-btn pagination-ajax" th:href="@{/admin/user/list/fragment(page=${totalPages})}">
+                <span th:if="${session.language == 'en'}">Last »</span>
+                <span th:unless="${session.language == 'en'}">尾页 »</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== 用户管理页面样式 ===== */
+#userListPanel {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* 标题 */
+.user-header {
+    margin-bottom: 20px;
+}
+.user-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-topbar-title, #2c3e50);
+    margin: 0 0 4px 0;
+}
+.user-subtitle {
+    font-size: 13px;
+    color: var(--text-submenu, #718096);
+    margin: 0;
+}
+
+/* 表格容器 */
+.user-table-wrap {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+/* 表格 */
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.user-table thead {
+    background: #f8fafc;
+}
+.user-table th {
+    padding: 12px 14px;
+    text-align: left;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+.user-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+    vertical-align: middle;
+}
+.user-table tbody tr:hover {
+    background: #f8fafc;
+}
+.user-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* 用户名 */
+.user-cell-name {
+    font-weight: 600;
+    color: #2563eb;
+}
+
+/* 地址列 */
+.user-cell-addr {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #94a3b8;
+}
+
+/* 按钮通用 */
+.btn {
+    padding: 5px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* 审核按钮 - 蓝色渐变 */
+.btn-audit {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+}
+.btn-audit:hover {
+    box-shadow: 0 3px 10px rgba(52,152,219,0.3);
+}
+
+/* 修改按钮 - 蓝色渐变 */
+.btn-edit {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff;
+}
+.btn-edit:hover {
+    box-shadow: 0 3px 10px rgba(59,130,246,0.3);
+}
+
+/* 冻结按钮 - 橙色渐变 */
+.btn-freeze {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+}
+.btn-freeze:hover {
+    box-shadow: 0 3px 10px rgba(245,158,11,0.3);
+}
+
+/* 权限管理按钮 - 红色渐变 */
+.btn-permission {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+}
+.btn-permission:hover {
+    box-shadow: 0 3px 10px rgba(239,68,68,0.3);
+}
+
+/* 操作按钮组 */
+.action-btns {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+/* 空状态 */
+.user-empty {
+    text-align: center;
+    padding: 60px 20px;
+}
+.user-empty-icon { font-size: 48px; margin-bottom: 12px; }
+.user-empty-text { font-size: 16px; color: #94a3b8; margin-bottom: 6px; }
+.user-empty-hint { font-size: 13px; color: #cbd5e1; }
+
+/* 分页 */
+.user-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding: 14px 20px;
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.page-info {
+    font-size: 13px;
+    color: #64748b;
+}
+.page-info b {
+    color: #1e293b;
+    font-weight: 600;
+}
+.page-btns {
+    display: flex;
+    gap: 4px;
+}
+.page-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #475569;
+    text-decoration: none;
+    transition: all 0.2s;
+    background: #fff;
+    cursor: pointer;
+}
+.page-btn:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #1e293b;
+}
+.page-btn.current {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+    border-color: transparent;
+    font-weight: 600;
+}
+.page-btn.disabled {
+    background: #f8fafc;
+    color: #cbd5e1;
+    border-color: #f1f5f9;
+    cursor: not-allowed;
+}
+
+/* 暗色模式适配 */
+body.dark-mode #userListPanel .user-title { color: #fff; }
+body.dark-mode #userListPanel .user-subtitle { color: #94a3b8; }
+body.dark-mode .user-table-wrap { background: #1e293b; }
+body.dark-mode .user-table thead { background: #0f172a; }
+body.dark-mode .user-table th { color: #94a3b8; border-color: #334155; }
+body.dark-mode .user-table td { border-color: #1e293b; color: #e2e8f0; }
+body.dark-mode .user-table tbody tr:hover { background: #0f172a; }
+body.dark-mode .user-cell-name { color: #60a5fa; }
+body.dark-mode .user-cell-addr { color: #64748b; }
+body.dark-mode .user-pagination { background: #1e293b; }
+body.dark-mode .page-btn { background: #334155; border-color: #475569; color: #94a3b8; }
+body.dark-mode .page-btn:hover { background: #475569; color: #e2e8f0; }
+body.dark-mode .page-btn.current { background: linear-gradient(135deg, #667eea, #764ba2); }
+body.dark-mode .page-btn.disabled { background: #0f172a; color: #334155; border-color: #1e293b; }
+
+@media (max-width: 768px) {
+    .user-table th:nth-child(4),
+    .user-table td:nth-child(4),
+    .user-table th:nth-child(5),
+    .user-table td:nth-child(5) {
+        display: none;
+    }
+    .user-pagination { flex-direction: column; align-items: flex-start; }
+}
+</style>

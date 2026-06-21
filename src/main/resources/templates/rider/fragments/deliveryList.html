@@ -1,0 +1,385 @@
+<!-- page-title: 配送任务 -->
+<div id="deliveryListPanel">
+    <style>
+        .dl-wrap {
+            padding: 12px 16px 20px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        /* ===== 顶部Tab切换 ===== */
+        .dl-tabs {
+            display: flex;
+            background: #fff;
+            border-radius: 10px;
+            padding: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            margin-bottom: 14px;
+        }
+        .dl-tabs .tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: #9ca3af;
+            border: none;
+            background: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .dl-tabs .tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(245,158,11,0.2);
+        }
+        .dl-tabs .tab-btn .badge {
+            display: inline-block;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            margin-left: 4px;
+            vertical-align: top;
+        }
+        .dl-tabs .tab-btn.active .badge {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* ===== 配送卡片 ===== */
+        .dl-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .dl-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .dl-card:active { transform: scale(0.98); }
+        .dl-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .dl-card .order-id {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .dl-card .status-tag {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        .dl-card .status-tag.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .dl-card .status-tag.delivering {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        .dl-card .status-tag.completed {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        .dl-card .card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .dl-card .card-body .info-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .dl-card .card-body .info-row .label-icon { font-size: 14px; }
+        .dl-card .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #f3f4f6;
+        }
+        .dl-card .card-footer .amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f59e0b;
+        }
+        .dl-card .card-footer .time {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        .btn-accept {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 10px rgba(245,158,11,0.25);
+        }
+        .btn-accept:active { transform: scale(0.95); }
+        .btn-accept.loading { opacity: 0.6; pointer-events: none; }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+        .empty-state .empty-icon { font-size: 56px; margin-bottom: 12px; opacity: 0.4; }
+        .empty-state .empty-text { font-size: 15px; }
+    </style>
+
+    <div class="dl-wrap">
+        <!-- ===== 状态Tab ===== -->
+        <div class="dl-tabs">
+            <button class="tab-btn active" data-status="0" onclick="switchStatus(0)">
+                待接单 <span class="badge" id="pendingBadge" th:text="${pendingCount != null ? pendingCount : 0}">0</span>
+            </button>
+            <button class="tab-btn" data-status="1" onclick="switchStatus(1)">
+                配送中 <span class="badge" id="deliveringBadge" th:text="${deliveringCount != null ? deliveringCount : 0}">0</span>
+            </button>
+            <button class="tab-btn" data-status="2" onclick="switchStatus(2)">
+                已完成
+            </button>
+        </div>
+
+        <!-- ===== 配送列表 ===== -->
+        <div class="dl-list" id="deliveryListContainer">
+            <!-- 待接单列表 -->
+            <div th:if="${status == 0 and (deliveryList == null or #lists.isEmpty(deliveryList))}">
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <div class="empty-text">暂无待接单</div>
+                </div>
+            </div>
+            <div th:each="delivery : ${deliveryList}" th:if="${status == 0}" class="dl-card" th:onclick="'viewDetail(' + ${delivery.id} + ')'">
+                <div class="card-header">
+                    <span class="order-id" th:text="'#' + ${delivery.orderId}">#ORDER001</span>
+                    <span class="status-tag pending">待接单</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="label-icon">�</span>
+                        <span>订单号：<span th:text="${delivery.orderId}">No</span></span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="amount" th:text="'配送费 ¥' + ${delivery.riderIncome != null ? #numbers.formatDecimal(delivery.riderIncome, 0, 2) : '0.00'}">配送费 ¥0.00</span>
+                    <button class="btn-accept" th:onclick="'acceptDelivery(' + ${delivery.id} + ', event)'">接 单</button>
+                </div>
+            </div>
+
+            <!-- 配送中列表 -->
+            <div th:if="${status == 1 and (deliveryList == null or #lists.isEmpty(deliveryList))}">
+                <div class="empty-state">
+                    <div class="empty-icon">🚚</div>
+                    <div class="empty-text">暂无配送中的订单</div>
+                </div>
+            </div>
+            <div th:each="delivery : ${deliveryList}" th:if="${status == 1}" class="dl-card" th:onclick="'viewDetail(' + ${delivery.id} + ')'">
+                <div class="card-header">
+                    <span class="order-id" th:text="'#' + ${delivery.orderId}">#ORDER001</span>
+                    <span class="status-tag delivering">配送中</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="label-icon">�</span>
+                        <span>订单号：<span th:text="${delivery.orderId}">No</span></span>
+                    </div>
+                    <div class="info-row" th:if="${delivery.pickupTime != null}">
+                        <span class="label-icon">🕐</span>
+                        <span th:text="'已取餐: ' + ${delivery.pickupTime}">已取餐: --</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="amount" th:text="'配送费 ¥' + ${delivery.riderIncome != null ? #numbers.formatDecimal(delivery.riderIncome, 0, 2) : '0.00'}">配送费 ¥0.00</span>
+                    <span class="time" th:text="${delivery.pickupTime != null} ? '取餐: ' + ${#strings.substring(delivery.pickupTime, 11, 16)} : '--'">--</span>
+                </div>
+            </div>
+
+            <!-- 已完成列表 -->
+            <div th:if="${status == 2 and (deliveryList == null or #lists.isEmpty(deliveryList))}">
+                <div class="empty-state">
+                    <div class="empty-icon">✅</div>
+                    <div class="empty-text">暂无已完成订单</div>
+                </div>
+            </div>
+            <div th:each="delivery : ${deliveryList}" th:if="${status == 2}" class="dl-card" th:onclick="'viewDetail(' + ${delivery.id} + ')'">
+                <div class="card-header">
+                    <span class="order-id" th:text="'#' + ${delivery.orderId}">#ORDER001</span>
+                    <span class="status-tag completed">已送达</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="label-icon">�</span>
+                        <span>订单号：<span th:text="${delivery.orderId}">No</span></span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="amount" th:text="'配送费 ¥' + ${delivery.riderIncome != null ? #numbers.formatDecimal(delivery.riderIncome, 0, 2) : '0.00'}">配送费 ¥0.00</span>
+                    <span class="time" th:text="${delivery.deliveryTime != null ? delivery.deliveryTime : '--'}">送达时间</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="none">
+        (function() {
+            // ===== 读取sessionStorage中的状态筛选 =====
+            try {
+                var savedStatus = sessionStorage.getItem('deliveryStatusFilter');
+                if (savedStatus !== null) {
+                    sessionStorage.removeItem('deliveryStatusFilter');
+                    switchStatus(parseInt(savedStatus));
+                }
+            } catch(e) {}
+
+            // ===== 接单操作 =====
+            window.acceptDelivery = function(id, e) {
+                if (e) e.stopPropagation();
+                var btn = e ? e.target : null;
+                if (btn && btn.classList.contains('loading')) return;
+
+                // 确认弹窗
+                $.zui.messager.confirm('确认接单？', '接单确认', function(result) {
+                    if (!result) return;
+
+                    if (btn) btn.classList.add('loading');
+                    $.ajax({
+                        url: '/rider/delivery/accept/' + id,
+                        type: 'POST',
+                        success: function(res) {
+                            new $.zui.Messager('接单成功！', {
+                                icon: 'bell-alt', type: 'success', placement: 'center'
+                            }).show();
+                            // 刷新配送列表
+                            setTimeout(function() { switchStatus(0); }, 500);
+                        },
+                        error: function(xhr) {
+                            var msg = '接单失败，请重试';
+                            try {
+                                var resp = JSON.parse(xhr.responseText);
+                                if (resp.message) msg = resp.message;
+                            } catch(e) {}
+                            new $.zui.Messager(msg, {
+                                icon: 'bell-alt', type: 'warning', placement: 'center'
+                            }).show();
+                        },
+                        complete: function() { if (btn) btn.classList.remove('loading'); }
+                    });
+                });
+            };
+
+            // ===== 查看详情 =====
+            window.viewDetail = function(id) {
+                // 通过AJAX加载详情页
+                var contentEl = parent.document.getElementById('riderContent');
+                if (contentEl) {
+                    contentEl.innerHTML = '<div class="content-loading"><div class="loading-spinner"></div><span>加载中...</span></div>';
+                    $.ajax({
+                        url: '/rider/delivery/detail/' + id,
+                        type: 'GET',
+                        dataType: 'html',
+                        success: function(html) {
+                            contentEl.innerHTML = '';
+                            var temp = document.createElement('div');
+                            temp.innerHTML = html;
+                            var styles = temp.querySelectorAll('style');
+                            styles.forEach(function(style) {
+                                var node = document.createElement('style');
+                                node.textContent = style.textContent || style.innerText;
+                                document.head.appendChild(node);
+                                style.remove();
+                            });
+                            var scripts = [];
+                            var scriptEls = temp.querySelectorAll('script');
+                            scriptEls.forEach(function(s) {
+                                scripts.push({ type: s.type || 'text/javascript', src: s.src, text: s.textContent || s.innerText });
+                                s.remove();
+                            });
+                            contentEl.appendChild(temp);
+                            scripts.forEach(function(s) {
+                                var sc = document.createElement('script');
+                                sc.type = s.type;
+                                sc.src ? sc.src = s.src : sc.textContent = s.text;
+                                document.head.appendChild(sc);
+                                sc.onload = function() { sc.remove(); };
+                            });
+                        },
+                        error: function() {
+                            contentEl.innerHTML = '<div class="empty-state"><div class="empty-icon">😵</div><div class="empty-text">加载失败</div></div>';
+                        }
+                    });
+                }
+            };
+        })();
+
+        // ===== 状态切换 =====
+        function switchStatus(status) {
+            $('.tab-btn').removeClass('active');
+            $('.tab-btn[data-status="' + status + '"]').addClass('active');
+
+            // 通过AJAX重新加载列表
+            var contentEl = parent.document.getElementById('riderContent');
+            if (contentEl) {
+                contentEl.innerHTML = '<div class="content-loading"><div class="loading-spinner"></div><span>加载中...</span></div>';
+                $.ajax({
+                    url: '/rider/delivery/list/fragment?status=' + status,
+                    type: 'GET',
+                    dataType: 'html',
+                    success: function(html) {
+                        contentEl.innerHTML = '';
+                        var temp = document.createElement('div');
+                        temp.innerHTML = html;
+                        var styles = temp.querySelectorAll('style');
+                        styles.forEach(function(style) {
+                            var node = document.createElement('style');
+                            node.textContent = style.textContent || style.innerText;
+                            document.head.appendChild(node);
+                            style.remove();
+                        });
+                        var scripts = [];
+                        var scriptEls = temp.querySelectorAll('script');
+                        scriptEls.forEach(function(s) {
+                            scripts.push({ type: s.type || 'text/javascript', src: s.src, text: s.textContent || s.innerText });
+                            s.remove();
+                        });
+                        contentEl.appendChild(temp);
+                        scripts.forEach(function(s) {
+                            var sc = document.createElement('script');
+                            sc.type = s.type;
+                            sc.src ? sc.src = s.src : sc.textContent = s.text;
+                            document.head.appendChild(sc);
+                            sc.onload = function() { sc.remove(); };
+                        });
+                    },
+                    error: function() {
+                        contentEl.innerHTML = '<div class="empty-state"><div class="empty-icon">😵</div><div class="empty-text">加载失败</div></div>';
+                    }
+                });
+            }
+        }
+    </script>
+</div>

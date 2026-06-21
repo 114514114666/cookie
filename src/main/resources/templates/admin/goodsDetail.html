@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品详情</title>
+
+    <!-- 屏幕自适应 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+
+    <!-- 导入css用link -->
+    <link type="text/css" rel="stylesheet" th:href="@{/css/main.css}">
+    <link type="text/css" rel="stylesheet" th:href="@{/css/zui.min.css}">
+    <!-- 导入Javascript用script标签 -->
+    <script type="text/javascript" th:src="@{/js/jquery-3.0.0.js}"></script>
+    <script type="text/javascript" th:src="@{/js/zui.min.js}"></script>
+
+</head>
+<body>
+
+<div th:replace="admin/commons::topbar"></div>
+
+<!--中间面板-->
+<div class="panel">
+
+    <div class="panel-body panel-center">
+        <!--栅格系统 占据6列-->
+        <div class="row">
+            <div class="col-md-12">
+
+                <table width="1900px" th:if="${goodsList != null and !goodsList.isEmpty()}">
+                    <tr>
+                        <td style="padding-left:150px; width:600px">
+                            <a th:href="@{${goodsList[0].cover}}" data-toggle="lightbox" data-group="image-group-1">
+                                <img style="width:400px;height:400px;" th:src="@{${goodsList[0].cover}}" class="img-rounded" alt="">
+                            </a>
+                        </td>
+                        <td style="padding-left:30px;">
+                            <span>
+                               <span style="font-size:40px; font-weight:bold; color:RGB(46, 139, 87)">
+                                   商品名称：<span th:text="${goodsList[0].name}">商品名称</span>
+                               </span><br>
+                               <span style="font-size:30px; font-weight:bold; color:RGB(148, 0, 211)">
+                                   所属类型：<span th:text="${typeMap != null and typeMap.get(goodsList[0].type_id) != null ? typeMap.get(goodsList[0].type_id) : '未知'}">类型名称</span>
+                               </span><br><br>
+                               <span style="font-size:2em; font-weight:bold; color:RGB(0, 71, 133); word-wrap: break-word;">
+                                   <span th:text="${goodsList[0].intro}">商品介绍</span>
+                               </span><br>
+                               <span style="font-size:30px; font-weight:bold; color:RGB(255, 0, 0)">
+                                   价格：&nbsp;&nbsp;¥&nbsp;<span th:text="${goodsList[0].price}">价格</span>
+                               </span><br>
+                               <span style="font-size:30px; font-weight:bold; color:RGB(255, 0, 0)">
+                                   库存：<span th:text="${goodsList[0].stock}">库存</span>
+                               </span><br>
+                                   <br>
+                                   <a class="btn btn-primary" th:href="@{/cart/addToCart(id=${goodsList[0].id}, from='detail')}">加入购物车</a>
+                                   <!-- 如果添加购物车成功，则返回结果 -->
+                                   <div th:if="${msg != null and !msg.isEmpty()}">
+                                       <script type="text/javascript">
+                                          new $.zui.Messager([[${msg}]], {
+				                              placement:'center'
+				                          }).show();
+                                       </script>
+                                   </div>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan='2'>
+                            <a th:href="@{${goodsList[0].image1}}" data-toggle="lightbox" data-group="image-group-1" th:if="${goodsList[0].image1 != null}">
+                                <img style="width:200px;height:200px; margin-top:10px; margin-left:80px;" th:src="@{${goodsList[0].image1}}" class="img-rounded" alt="">
+                            </a>
+                            <a th:href="@{${goodsList[0].cover}}" data-toggle="lightbox" data-group="image-group-1">
+                                <img style="width:200px;height:200px; margin-top:10px;" th:src="@{${goodsList[0].cover}}" class="img-rounded" alt="">
+                            </a>
+                            <a th:href="@{${goodsList[0].image2}}" data-toggle="lightbox" data-group="image-group-1" th:if="${goodsList[0].image2 != null}">
+                                <img style="width:200px;height:200px; margin-top:10px;" th:src="@{${goodsList[0].image2}}" class="img-rounded" alt="">
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+                <div th:if="${goodsList == null or goodsList.isEmpty()}">
+                    <h2>未找到商品</h2>
+                </div>
+                <br>
+
+            </div>
+        </div>
+    </div>
+
+    <!--导入index-bottom.html以及main.css-->
+    <div th:replace="admin/commons::footbar"></div>
+</div>
+
+</body>
+</html>

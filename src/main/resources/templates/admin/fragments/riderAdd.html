@@ -1,0 +1,244 @@
+<!-- page-title: Add Rider -->
+<div id="riderAddPanel">
+
+    <!-- ===== 页面标题 ===== -->
+    <div class="rider-add-header">
+        <h1 class="rider-add-title">
+            <span th:if="${editMode}">
+                <span th:if="${session.language == 'en'}">✏️ Edit Rider</span>
+                <span th:unless="${session.language == 'en'}">✏️ 编辑骑手</span>
+            </span>
+            <span th:unless="${editMode}">
+                <span th:if="${session.language == 'en'}">🛵 Add Rider</span>
+                <span th:unless="${session.language == 'en'}">🛵 新增骑手</span>
+            </span>
+        </h1>
+        <p class="rider-add-subtitle">
+            <span th:if="${session.language == 'en'}">Fill in the rider information</span>
+            <span th:unless="${session.language == 'en'}">填写骑手信息</span>
+        </p>
+    </div>
+
+    <!-- ===== 表单 ===== -->
+    <div class="rider-add-form-wrap">
+        <form id="riderForm">
+            <input type="hidden" name="id" th:value="${rider?.id}">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span th:if="${session.language == 'en'}">Login Username</span>
+                        <span th:unless="${session.language == 'en'}">登录账号</span>
+                        <span class="required">*</span>
+                    </label>
+                    <input type="text" name="username" class="form-input" th:value="${rider?.username}" th:disabled="${editMode}"
+                           th:placeholder="${session.language == 'en' ? 'Enter login username' : '请输入登录账号'}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <span th:if="${session.language == 'en'}">Password</span>
+                        <span th:unless="${session.language == 'en'}">密码</span>
+                        <span class="required">*</span>
+                    </label>
+                    <input type="password" name="password" class="form-input"
+                           th:placeholder="${editMode ? (session.language == 'en' ? 'Leave blank to keep unchanged' : '留空则不修改密码') : (session.language == 'en' ? 'Enter login password' : '请输入登录密码')}"
+                           th:required="${!editMode}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span th:if="${session.language == 'en'}">Real Name</span>
+                        <span th:unless="${session.language == 'en'}">真实姓名</span>
+                        <span class="required">*</span>
+                    </label>
+                    <input type="text" name="name" class="form-input" th:value="${rider?.name}"
+                           th:placeholder="${session.language == 'en' ? 'Enter real name' : '请输入真实姓名'}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <span th:if="${session.language == 'en'}">Phone Number</span>
+                        <span th:unless="${session.language == 'en'}">手机号</span>
+                        <span class="required">*</span>
+                    </label>
+                    <input type="text" name="phone" class="form-input" th:value="${rider?.phone}"
+                           th:placeholder="${session.language == 'en' ? 'Enter phone number' : '请输入手机号'}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span th:if="${session.language == 'en'}">ID Card</span>
+                        <span th:unless="${session.language == 'en'}">身份证号</span>
+                    </label>
+                    <input type="text" name="idCard" class="form-input" th:value="${rider?.idCard}"
+                           th:placeholder="${session.language == 'en' ? 'Enter ID card number (optional)' : '请输入身份证号（选填）'}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <span th:if="${session.language == 'en'}">Vehicle Plate No.</span>
+                        <span th:unless="${session.language == 'en'}">车牌号</span>
+                    </label>
+                    <input type="text" name="plateNo" class="form-input" th:value="${rider?.plateNo}"
+                           th:placeholder="${session.language == 'en' ? 'Enter plate number (optional)' : '请输入车牌号（选填）'}">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn-rider-submit" id="riderSubmitBtn">
+                    <span th:if="${editMode}">
+                        <span th:if="${session.language == 'en'}">Update Rider</span>
+                        <span th:unless="${session.language == 'en'}">更新骑手</span>
+                    </span>
+                    <span th:unless="${editMode}">
+                        <span th:if="${session.language == 'en'}">Save Rider</span>
+                        <span th:unless="${session.language == 'en'}">保存骑手</span>
+                    </span>
+                </button>
+                <button type="button" class="btn-rider-back" onclick="loadContent('/admin/rider/list/fragment')">
+                    <span th:if="${session.language == 'en'}">Back</span>
+                    <span th:unless="${session.language == 'en'}">返回列表</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* ===== 新增骑手页面样式 ===== */
+#riderAddPanel {
+    padding: 20px;
+    max-width: 700px;
+    margin: 0 auto;
+}
+.rider-add-header {
+    margin-bottom: 24px;
+}
+.rider-add-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-topbar-title, #2c3e50);
+    margin: 0 0 4px 0;
+}
+.rider-add-subtitle {
+    font-size: 13px;
+    color: var(--text-submenu, #718096);
+    margin: 0;
+}
+.rider-add-form-wrap {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+.form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+}
+.form-label .required {
+    color: #ef4444;
+    margin-left: 2px;
+}
+.form-input {
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #333;
+    background: #f8fafc;
+    outline: none;
+    transition: all 0.2s;
+}
+.form-input:focus {
+    border-color: var(--accent-color, #3498db);
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+    background: #fff;
+}
+.form-input:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #f1f5f9;
+}
+.btn-rider-submit {
+    padding: 10px 30px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.btn-rider-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(245,158,11,0.3);
+}
+.btn-rider-back {
+    padding: 10px 30px;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.btn-rider-back:hover {
+    background: #e2e8f0;
+    color: #334155;
+}
+body.dark-mode #riderAddPanel .rider-add-title { color: #fff; }
+body.dark-mode .rider-add-form-wrap { background: #1e293b; }
+body.dark-mode .form-label { color: #e2e8f0; }
+body.dark-mode .form-input { background: #334155; border-color: #475569; color: #e2e8f0; }
+body.dark-mode .form-input:focus { border-color: #667eea; background: #1e293b; }
+body.dark-mode .form-actions { border-color: #334155; }
+body.dark-mode .btn-rider-back { background: #334155; color: #94a3b8; border-color: #475569; }
+body.dark-mode .btn-rider-back:hover { background: #475569; color: #e2e8f0; }
+</style>
+
+<script th:inline="none">
+$(document).ready(function() {
+    // 骑手表单提交
+    $('#riderSubmitBtn').on('click', function() {
+        var form = $('#riderForm');
+        var editMode = form.find('input[name="id"]').val() ? true : false;
+        var url = editMode ? '/admin/rider/update' : '/admin/rider/save';
+        
+        var formData = form.serialize();
+        $.post(url, formData, function(response) {
+            if (response.success) {
+                showSuccessMessage(response.message);
+                setTimeout(function() { loadContent('/admin/rider/list/fragment'); }, 1000);
+            } else {
+                showErrorMessage(response.message);
+            }
+        }).fail(function() {
+            showErrorMessage(editMode ? '更新骑手失败' : '新增骑手失败');
+        });
+    });
+});
+</script>

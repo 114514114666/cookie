@@ -1,0 +1,468 @@
+<!-- page-title: 配送详情 -->
+<div id="deliveryDetailPanel">
+    <style>
+        .dd-wrap {
+            padding: 12px 16px 100px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .dd-wrap .back-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0 14px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #1f2937;
+            cursor: pointer;
+        }
+        .dd-wrap .back-bar:active { opacity: 0.6; }
+
+        /* ===== 信息卡片 ===== */
+        .dd-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 12px;
+        }
+        .dd-card .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dd-card .card-title .title-icon { font-size: 18px; }
+        .dd-card .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+        .dd-card .info-row:last-child { border-bottom: none; }
+        .dd-card .info-row .label { color: #9ca3af; }
+        .dd-card .info-row .value { color: #1f2937; font-weight: 500; }
+        .dd-card .info-row .value.orange { color: #f59e0b; }
+        .dd-card .info-row .value.highlight { color: #f59e0b; font-weight: 700; font-size: 18px; }
+
+        /* ===== 用户信息 ===== */
+        .user-phone-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 4px 10px;
+            background: #eff6ff;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .user-phone-link:active { background: #dbeafe; }
+
+        /* ===== 商品清单 ===== */
+        .goods-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .goods-item:last-child { border-bottom: none; }
+        .goods-item .goods-img {
+            width: 48px;
+            height: 48px;
+            background: #fef3c7;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .goods-item .goods-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .goods-item .goods-info .goods-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .goods-item .goods-info .goods-meta {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+        .goods-item .goods-price {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f59e0b;
+            flex-shrink: 0;
+        }
+
+        /* ===== 操作按钮区域 ===== */
+        .dd-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            padding: 12px 16px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .dd-actions .action-row {
+            display: flex;
+            gap: 10px;
+        }
+        .dd-actions .action-row .btn-action {
+            flex: 1;
+            height: 46px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .dd-actions .action-row .btn-action:active { transform: scale(0.97); }
+        .dd-actions .action-row .btn-action.primary {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(245,158,11,0.25);
+        }
+        .dd-actions .action-row .btn-action.secondary {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        .dd-actions .action-row .btn-action.success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(34,197,94,0.25);
+        }
+        .dd-actions .action-row .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
+        .dd-actions .action-row .btn-action.loading { opacity: 0.6; pointer-events: none; }
+
+        /* ===== 时间线 ===== */
+        .timeline {
+            padding: 8px 0;
+        }
+        .timeline .tl-item {
+            display: flex;
+            gap: 12px;
+            padding: 8px 0;
+            position: relative;
+        }
+        .timeline .tl-item::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 30px;
+            bottom: -8px;
+            width: 2px;
+            background: #e5e7eb;
+        }
+        .timeline .tl-item:last-child::before { display: none; }
+        .timeline .tl-item .tl-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f59e0b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #fff;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .timeline .tl-item .tl-dot.gray { background: #d1d5db; }
+        .timeline .tl-item .tl-dot.green { background: #22c55e; }
+        .timeline .tl-item .tl-content { flex: 1; }
+        .timeline .tl-item .tl-content .tl-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+        }
+        .timeline .tl-item .tl-content .tl-time {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+    </style>
+
+    <div class="dd-wrap">
+        <!-- 返回按钮 -->
+        <div class="back-bar" onclick="goBack()">
+            <span>←</span>
+            <span>返回列表</span>
+        </div>
+
+        <!-- ===== 订单信息 ===== -->
+        <div class="dd-card">
+            <div class="card-title">
+                <span class="title-icon">📋</span>
+                <span>订单信息</span>
+            </div>
+            <div class="info-row">
+                <span class="label">订单号</span>
+                <span class="value" th:text="${delivery != null ? delivery.orderId : '--'}">#ORDER001</span>
+            </div>
+            <div class="info-row">
+                <span class="label">总金额</span>
+                <span class="value highlight" th:text="'¥' + (${delivery != null and delivery.totalAmount != null} ? #numbers.formatDecimal(delivery.totalAmount, 0, 2) : '0.00')">¥0.00</span>
+            </div>
+            <div class="info-row">
+                <span class="label">配送费</span>
+                <span class="value orange" th:text="'¥' + (${delivery != null and delivery.riderIncome != null} ? #numbers.formatDecimal(delivery.riderIncome, 0, 2) : '0.00')">¥0.00</span>
+            </div>
+            <div class="info-row" th:if="${delivery != null and delivery.remark != null}">
+                <span class="label">备注</span>
+                <span class="value" th:text="${delivery.remark}">备注信息</span>
+            </div>
+        </div>
+
+        <!-- ===== 用户信息 ===== -->
+        <div class="dd-card">
+            <div class="card-title">
+                <span class="title-icon">👤</span>
+                <span>用户信息</span>
+            </div>
+            <div class="info-row">
+                <span class="label">姓名</span>
+                <span class="value" th:text="${delivery != null ? delivery.receiverName : '--'}">用户姓名</span>
+            </div>
+            <div class="info-row">
+                <span class="label">电话</span>
+                <span class="value">
+                    <a th:href="'tel:' + (${delivery != null ? delivery.receiverPhone : ''})" class="user-phone-link" th:if="${delivery != null and delivery.receiverPhone != null}">
+                        📞 <span th:text="${delivery.receiverPhone}">138xxxx8888</span>
+                    </a>
+                    <span th:unless="${delivery != null and delivery.receiverPhone != null}">--</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="label">地址</span>
+                <span class="value" th:text="${delivery != null ? delivery.address : '--'}">配送地址</span>
+            </div>
+        </div>
+
+        <!-- ===== 商品清单 ===== -->
+        <div class="dd-card">
+            <div class="card-title">
+                <span class="title-icon">🎂</span>
+                <span>商品清单</span>
+            </div>
+            <div th:if="${goodsList == null or #lists.isEmpty(goodsList)}">
+                <div style="text-align:center;padding:20px 0;color:#9ca3af;font-size:14px;">暂无商品信息</div>
+            </div>
+            <div th:each="goods : ${goodsList}" class="goods-item">
+                <div class="goods-img">🎂</div>
+                <div class="goods-info">
+                    <div class="goods-name" th:text="${goods.name}">蛋糕名称</div>
+                    <div class="goods-meta" th:text="'x' + ${goods.quantity} + ' · ' + ${goods.spec}">x1 · 默认</div>
+                </div>
+                <div class="goods-price" th:text="'¥' + (${goods.subtotal != null} ? #numbers.formatDecimal(goods.subtotal, 0, 2) : '0.00')">¥0.00</div>
+            </div>
+        </div>
+
+        <!-- ===== 配送进度时间线 ===== -->
+        <div class="dd-card" th:if="${delivery != null and delivery.status >= 1}">
+            <div class="card-title">
+                <span class="title-icon">🕐</span>
+                <span>配送进度</span>
+            </div>
+            <div class="timeline">
+                <div class="tl-item">
+                    <div class="tl-dot">📋</div>
+                    <div class="tl-content">
+                        <div class="tl-title">订单分配</div>
+                        <div class="tl-time" th:text="${delivery.assignTime != null ? delivery.assignTime : '--'}">分配时间</div>
+                    </div>
+                </div>
+                <div class="tl-item" th:if="${delivery.status >= 1}">
+                    <div class="tl-dot" th:classappend="${delivery.pickupTime != null} ? 'green' : ''">🚚</div>
+                    <div class="tl-content">
+                        <div class="tl-title" th:text="${delivery.pickupTime != null} ? '已取餐' : '配送中'">配送中</div>
+                        <div class="tl-time" th:text="${delivery.pickupTime != null ? delivery.pickupTime : '--'}">取餐时间</div>
+                    </div>
+                </div>
+                <div class="tl-item" th:if="${delivery.status >= 2}">
+                    <div class="tl-dot green">✅</div>
+                    <div class="tl-content">
+                        <div class="tl-title">已送达</div>
+                        <div class="tl-time" th:text="${delivery.deliveryTime != null ? delivery.deliveryTime : '--'}">送达时间</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 底部操作按钮 ===== -->
+    <div class="dd-actions" th:if="${delivery != null}">
+        <!-- 待接单 -->
+        <div class="action-row" th:if="${delivery.status == 0}">
+            <button class="btn-action primary" onclick="acceptSingle()">📦 接单</button>
+        </div>
+        <!-- 配送中 -->
+        <div class="action-row" th:if="${delivery.status == 1}">
+            <button class="btn-action secondary" onclick="confirmPickup()">📥 确认取餐</button>
+            <button class="btn-action success" onclick="confirmComplete()">✅ 确认送达</button>
+        </div>
+        <!-- 已完成 -->
+        <div class="action-row" th:if="${delivery.status == 2}">
+            <button class="btn-action secondary" disabled>✅ 已完成配送</button>
+        </div>
+    </div>
+
+    <script th:inline="none">
+        var deliveryId = null;
+        (function() {
+            // 从页面元素中提取delivery ID
+            var bodyEl = document.getElementById('deliveryDetailPanel');
+            if (bodyEl) {
+                // 尝试从URL或data属性获取
+                var match = window.location.pathname.match(/\/rider\/delivery\/detail\/(\d+)/);
+                if (match) deliveryId = match[1];
+            }
+        })();
+
+        // ===== 返回列表 =====
+        function goBack() {
+            // 重新加载配送列表
+            var contentEl = parent.document.getElementById('riderContent');
+            if (contentEl) {
+                contentEl.innerHTML = '<div class="content-loading"><div class="loading-spinner"></div><span>加载中...</span></div>';
+                $.ajax({
+                    url: '/rider/delivery/list/fragment?status=0',
+                    type: 'GET',
+                    dataType: 'html',
+                    success: function(html) {
+                        contentEl.innerHTML = '';
+                        var temp = document.createElement('div');
+                        temp.innerHTML = html;
+                        var styles = temp.querySelectorAll('style');
+                        styles.forEach(function(style) {
+                            var node = document.createElement('style');
+                            node.textContent = style.textContent || style.innerText;
+                            document.head.appendChild(node);
+                            style.remove();
+                        });
+                        var scripts = [];
+                        var scriptEls = temp.querySelectorAll('script');
+                        scriptEls.forEach(function(s) {
+                            scripts.push({ type: s.type || 'text/javascript', src: s.src, text: s.textContent || s.innerText });
+                            s.remove();
+                        });
+                        contentEl.appendChild(temp);
+                        scripts.forEach(function(s) {
+                            var sc = document.createElement('script');
+                            sc.type = s.type;
+                            sc.src ? sc.src = s.src : sc.textContent = s.text;
+                            document.head.appendChild(sc);
+                            sc.onload = function() { sc.remove(); };
+                        });
+                    },
+                    error: function() {
+                        contentEl.innerHTML = '<div class="empty-state"><div class="empty-icon">😵</div><div class="empty-text">加载失败</div></div>';
+                    }
+                });
+            }
+        }
+
+        // ===== 接单 =====
+        function acceptSingle() {
+            if (!deliveryId) return;
+            $.zui.messager.confirm('确认接单？', '接单确认', function(result) {
+                if (!result) return;
+                var btn = document.querySelector('.btn-action.primary');
+                if (btn) btn.classList.add('loading');
+                $.ajax({
+                    url: '/rider/delivery/accept/' + deliveryId,
+                    type: 'POST',
+                    success: function() {
+                        new $.zui.Messager('接单成功！', {
+                            icon: 'bell-alt', type: 'success', placement: 'center'
+                        }).show();
+                        setTimeout(function() { goBack(); }, 800);
+                    },
+                    error: function(xhr) {
+                        var msg = '接单失败';
+                        try { var r = JSON.parse(xhr.responseText); if (r.message) msg = r.message; } catch(e) {}
+                        new $.zui.Messager(msg, { icon: 'bell-alt', type: 'warning', placement: 'center' }).show();
+                    },
+                    complete: function() { if (btn) btn.classList.remove('loading'); }
+                });
+            });
+        }
+
+        // ===== 确认取餐 =====
+        function confirmPickup() {
+            if (!deliveryId) return;
+            $.zui.messager.confirm('确认已取餐？', '取餐确认', function(result) {
+                if (!result) return;
+                var btn = document.querySelector('.btn-action.secondary');
+                if (btn) btn.classList.add('loading');
+                $.ajax({
+                    url: '/rider/delivery/pickup/' + deliveryId,
+                    type: 'POST',
+                    success: function() {
+                        new $.zui.Messager('已确认取餐！', {
+                            icon: 'bell-alt', type: 'success', placement: 'center'
+                        }).show();
+                        setTimeout(function() { goBack(); }, 800);
+                    },
+                    error: function(xhr) {
+                        var msg = '操作失败';
+                        try { var r = JSON.parse(xhr.responseText); if (r.message) msg = r.message; } catch(e) {}
+                        new $.zui.Messager(msg, { icon: 'bell-alt', type: 'warning', placement: 'center' }).show();
+                    },
+                    complete: function() { if (btn) btn.classList.remove('loading'); }
+                });
+            });
+        }
+
+        // ===== 确认送达 =====
+        function confirmComplete() {
+            if (!deliveryId) return;
+            $.zui.messager.confirm('确认已送达？', '送达确认', function(result) {
+                if (!result) return;
+                var btn = document.querySelector('.btn-action.success');
+                if (btn) btn.classList.add('loading');
+                $.ajax({
+                    url: '/rider/delivery/complete/' + deliveryId,
+                    type: 'POST',
+                    success: function() {
+                        new $.zui.Messager('配送完成！', {
+                            icon: 'bell-alt', type: 'success', placement: 'center'
+                        }).show();
+                        setTimeout(function() { goBack(); }, 800);
+                    },
+                    error: function(xhr) {
+                        var msg = '操作失败';
+                        try { var r = JSON.parse(xhr.responseText); if (r.message) msg = r.message; } catch(e) {}
+                        new $.zui.Messager(msg, { icon: 'bell-alt', type: 'warning', placement: 'center' }).show();
+                    },
+                    complete: function() { if (btn) btn.classList.remove('loading'); }
+                });
+            });
+        }
+    </script>
+</div>

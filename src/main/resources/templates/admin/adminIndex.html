@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>蛋糕系统 - 管理员后台</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link type="text/css" rel="stylesheet" th:href="@{/css/zui.min.css}">
+    <script type="text/javascript" th:src="@{/js/jquery-3.0.0.js}"></script>
+    <script type="text/javascript" th:src="@{/js/zui.min.js}"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        .sidebar {
+            width: 220px;
+            background: linear-gradient(180deg, #3a3f51 0%, #2c3040 100%);
+            color: #fff;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #4a69bd 0%, #3a5296 100%);
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        .menu {
+            padding: 15px 0;
+        }
+        
+        .menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            border-left-color: #4a69bd;
+        }
+        
+        .menu-item.active {
+            background: rgba(74, 105, 189, 0.3);
+            border-left-color: #4a69bd;
+        }
+        
+        .menu-item i {
+            margin-right: 10px;
+            font-size: 16px;
+        }
+        
+        .submenu {
+            background: rgba(0,0,0,0.2);
+            display: none;
+        }
+        
+        .submenu-item {
+            padding: 10px 20px 10px 50px;
+            cursor: pointer;
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+            transition: all 0.3s ease;
+        }
+        
+        .submenu-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+        
+        .submenu-item.active {
+            color: #4a90d9;
+            font-weight: 500;
+        }
+        
+        .expand-icon {
+            float: right;
+            transition: transform 0.3s ease;
+        }
+        
+        .expand-icon.open {
+            transform: rotate(90deg);
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 220px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .top-bar {
+            background: #fff;
+            padding: 15px 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .top-bar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 8px 20px;
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: #ee5a5a;
+        }
+        
+        .content-area {
+            padding: 25px;
+            background: #f5f7fa;
+            flex: 1;
+        }
+        
+        .content-panel {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            min-height: calc(100vh - 180px);
+        }
+        
+        .panel-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .panel-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #4a69bd;
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background: #3d5a99;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: #fff;
+        }
+        
+        .btn-success:hover {
+            background: #219a52;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+        }
+        
+        .btn-danger:hover {
+            background: #d63031;
+        }
+        
+        .btn-info {
+            background: #3498db;
+            color: #fff;
+        }
+        
+        .btn-info:hover {
+            background: #2980b9;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: #fff;
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        
+        .table-container {
+            padding: 20px 25px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btns button {
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: 3px;
+        }
+        
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            border-top: 1px solid #eee;
+        }
+        
+        .pagination {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .pagination a {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .pagination a:hover {
+            background: #f5f7fa;
+            border-color: #4a69bd;
+            color: #4a69bd;
+        }
+        
+        .pagination span.current {
+            padding: 8px 15px;
+            background: #4a69bd;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .pagination-info {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            padding: 15px 25px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .search-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 200px;
+        }
+        
+        .search-btn {
+            padding: 8px 25px;
+            background: #4a69bd;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .search-btn:hover {
+            background: #3d5a99;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 0;
+            color: #999;
+        }
+        
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        
+        .status-tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>🍰 蛋糕系统</h1>
+            <p>管理员后台</p>
+        </div>
+        
+        <div class="menu">
+            <div class="menu-item" id="userMenu">
+                <i>👥</i> 用户管理
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="userSubmenu">
+                <div class="submenu-item" data-url="/admin/user/list">用户列表</div>
+                <div class="submenu-item" data-url="/admin/user/audit">用户审核</div>
+            </div>
+            
+            <div class="menu-item" id="goodsMenu">
+                <i>📦</i> 商品管理
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="goodsSubmenu">
+                <div class="submenu-item" data-url="/admin/goods/list">商品列表</div>
+                <div class="submenu-item" data-url="/admin/goods/add">新增商品</div>
+            </div>
+            
+            <div class="menu-item" id="orderMenu">
+                <i>📋</i> 订单管理
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="orderSubmenu">
+                <div class="submenu-item" data-url="/admin/order/list">订单列表</div>
+            </div>
+            
+            <div class="menu-item" id="typeMenu">
+                <i>🏷️</i> 分类管理
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="typeSubmenu">
+                <div class="submenu-item" data-url="/admin/type/list">分类列表</div>
+            </div>
+            
+            <div class="menu-item" id="statisticsMenu">
+                <i>📊</i> 数据统计
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="statisticsSubmenu">
+                <div class="submenu-item" data-url="/admin/statistics/users">用户统计</div>
+                <div class="submenu-item" data-url="/admin/statistics/sales">销售统计</div>
+                <div class="submenu-item" data-url="/admin/statistics/goods">商品统计</div>
+                <div class="submenu-item" data-url="/admin/statistics/monthly">月销售额统计</div>
+            </div>
+            
+            <div class="menu-item" id="settingsMenu">
+                <i>⚙️</i> 系统管理
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="settingsSubmenu">
+                <div class="submenu-item" data-url="/admin/settings/password">密码修改</div>
+                <div class="submenu-item" data-url="/admin/settings/params">系统参数</div>
+                <div class="submenu-item" data-url="/admin/settings/logs">操作日志</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="top-bar-title" id="pageTitle">[[${pageTitle != null ? pageTitle : '商品管理 - 商品列表'}]]</div>
+            <div class="top-bar-right">
+                <div class="user-info">admin</div>
+                <a href="/user/loginout"><button class="logout-btn">退出登录</button></a>
+            </div>
+        </div>
+        
+        <div class="content-area">
+            <div class="content-panel" id="contentPanel">
+                <div th:if="${activeSubMenu == 'userList'}" id="userListPanel">
+                    <input type="hidden" id="auditSuccessFlag" th:value="${auditSuccess}">
+                    <input type="hidden" id="permissionSuccessFlag" th:value="${permissionSuccess}">
+                    <div class="panel-header">
+                        <div class="panel-title">用户列表 - 未审核用户</div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>用户名</th>
+                                    <th>邮箱</th>
+                                    <th>姓名</th>
+                                    <th>电话</th>
+                                    <th>地址</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${userList != null && !userList.isEmpty()}" th:each="user : ${userList}">
+                                    <td th:text="${user.username}"></td>
+                                    <td th:text="${user.email}"></td>
+                                    <td th:text="${user.name}"></td>
+                                    <td th:text="${user.phone}"></td>
+                                    <td th:text="${user.address}"></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="btn btn-success audit-btn" style="padding: 4px 10px; font-size: 12px;" 
+                                                    th:data-user-id="${user.id}" th:data-page="${currentPage}">审核</button>
+                                            <button class="btn btn-info" style="padding: 4px 10px; font-size: 12px;">修改</button>
+                                            <form th:action="@{/admin/user/freeze}" method="post" style="display: inline;">
+                                                <input type="hidden" name="userId" th:value="${user.id}">
+                                                <input type="hidden" name="status" value="0">
+                                                <input type="hidden" name="page" th:value="${currentPage}">
+                                                <button type="submit" class="btn btn-warning" style="padding: 4px 10px; font-size: 12px;">冻结</button>
+                                            </form>
+                                            <button class="btn btn-danger permission-btn" style="padding: 4px 10px; font-size: 12px;" 
+                                                    th:data-user-id="${user.id}" th:data-page="${currentPage}">权限管理</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${userList == null || userList.isEmpty()}">
+                                    <td colspan="6" class="empty-state">
+                                        <div class="empty-icon">👥</div>
+                                        <div>暂无未审核用户</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div th:if="${userList != null && !userList.isEmpty()}" class="pagination-bar">
+                        <div class="pagination-info">总共[[${totalCount}]]条记录 · 总共[[${totalPages}]]页 · 当前第[[${currentPage}]]页</div>
+                        <div class="pagination">
+                            <a th:href="@{/admin/user/list(page=1)}">首页</a>
+                            <a th:if="${currentPage > 1}" th:href="@{/admin/user/list(page=${currentPage - 1})}">上一页</a>
+                            <span th:if="${currentPage <= 1}" style="padding: 8px 15px; color: #999;">上一页</span>
+                            <span class="current">[[${currentPage}]]</span>
+                            <a th:if="${currentPage < totalPages}" th:href="@{/admin/user/list(page=${currentPage + 1})}">下一页</a>
+                            <span th:if="${currentPage >= totalPages}" style="padding: 8px 15px; color: #999;">下一页</span>
+                            <a th:href="@{/admin/user/list(page=${totalPages})}">尾页</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${activeSubMenu == 'goodsList'}" id="goodsListPanel">
+                    <div class="search-bar">
+                        <form action="/admin/goods/list" method="get">
+                            <div class="search-group">
+                                <span class="search-label">商品名称</span>
+                                <input type="text" name="goodsName" th:value="${goodsName}" class="search-input" placeholder="请输入商品名称">
+                            </div>
+                            <div class="search-group">
+                                <span class="search-label">商品分类</span>
+                                <select name="typeId" class="search-input">
+                                    <option value="0">全部分类</option>
+                                    <option th:each="type : ${types}" th:value="${type.id}" th:selected="${typeId != null && typeId == type.id.toString()}" th:text="${type.name}"></option>
+                                </select>
+                            </div>
+                            <button type="submit" class="search-btn">搜索</button>
+                        </form>
+                    </div>
+                    
+                    <div class="panel-header">
+                        <div class="panel-title">商品列表</div>
+                        <div class="panel-actions">
+                            <button class="btn btn-primary" onclick="location.href='/admin/goods/add'">+ 新增商品</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>商品名称</th>
+                                    <th>价格</th>
+                                    <th>库存</th>
+                                    <th>描述</th>
+                                    <th>类别</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${goodsList == null || goodsList.isEmpty()}">
+                                    <td colspan="7" class="empty-state">
+                                        <div class="empty-icon">📦</div>
+                                        <div>暂无商品</div>
+                                    </td>
+                                </tr>
+                                <tr th:each="goods, stat : ${goodsList}">
+                                    <td th:text="${(currentPage - 1) * pageSize + stat.count}"></td>
+                                    <td th:text="${goods.name}"></td>
+                                    <td th:text="${goods.price}"></td>
+                                    <td th:text="${goods.stock}"></td>
+                                    <td th:text="${goods.description}"></td>
+                                    <td th:text="${goods.typeName}"></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="btn btn-info goods-detail-btn" style="padding: 4px 10px; font-size: 12px;" th:data-goods-id="${goods.id}">查看详情</button>
+                                            <button class="btn btn-success goods-edit-btn" style="padding: 4px 10px; font-size: 12px;" th:data-goods-id="${goods.id}">编辑</button>
+                                            <button class="btn btn-danger goods-delete-btn" style="padding: 4px 10px; font-size: 12px;" th:data-goods-id="${goods.id}">删除</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div th:if="${goodsList != null && !goodsList.isEmpty()}" class="pagination-bar">
+                        <div class="pagination-info">总共[[${totalCount}]]条记录 · 总共[[${totalPages}]]页 · 当前第[[${currentPage}]]页</div>
+                        <div class="pagination">
+                            <a th:href="@{/admin/goods/list(page=1, goodsName=${goodsName}, typeId=${typeId})}">首页</a>
+                            <a th:if="${currentPage > 1}" th:href="@{/admin/goods/list(page=${currentPage - 1}, goodsName=${goodsName}, typeId=${typeId})}">上一页</a>
+                            <span th:if="${currentPage <= 1}" style="padding: 8px 15px; color: #999;">上一页</span>
+                            <span class="current">[[${currentPage}]]</span>
+                            <a th:if="${currentPage < totalPages}" th:href="@{/admin/goods/list(page=${currentPage + 1}, goodsName=${goodsName}, typeId=${typeId})}">下一页</a>
+                            <span th:if="${currentPage >= totalPages}" style="padding: 8px 15px; color: #999;">下一页</span>
+                            <a th:href="@{/admin/goods/list(page=${totalPages}, goodsName=${goodsName}, typeId=${typeId})}">尾页</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${activeSubMenu == 'goodsAdd'}" id="goodsAddPanel">
+                    <div class="panel-header">
+                        <div class="panel-title">新增商品</div>
+                        <div class="panel-actions">
+                            <button class="btn btn-default" onclick="location.href='/admin/goods/list'">返回列表</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-container">
+                        <form id="addGoodsForm" enctype="multipart/form-data">
+                            <div class="form-group">
+                                <label>商品名称</label>
+                                <input type="text" class="form-control" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>价格</label>
+                                <input type="text" class="form-control" name="price" required>
+                            </div>
+                            <div class="form-group">
+                                <label>库存</label>
+                                <input type="number" class="form-control" name="stock" required>
+                            </div>
+                            <div class="form-group">
+                                <label>描述</label>
+                                <textarea class="form-control" name="intro" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>类别</label>
+                                <select class="form-control" name="type_id">
+                                    <option th:each="type : ${types}" th:value="${type.id}" th:text="${type.name}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>封面图片</label>
+                                <input type="file" class="form-control" name="cover" accept="image/*" onchange="previewImage(this, 'coverPreview')">
+                                <img id="coverPreview" src="" alt="封面预览" style="display:none; max-width:200px; margin-top:10px;">
+                            </div>
+                            <div class="form-group">
+                                <label>图片1</label>
+                                <input type="file" class="form-control" name="image1" accept="image/*" onchange="previewImage(this, 'image1Preview')">
+                                <img id="image1Preview" src="" alt="图片1预览" style="display:none; max-width:200px; margin-top:10px;">
+                            </div>
+                            <div class="form-group">
+                                <label>图片2</label>
+                                <input type="file" class="form-control" name="image2" accept="image/*" onchange="previewImage(this, 'image2Preview')">
+                                <img id="image2Preview" src="" alt="图片2预览" style="display:none; max-width:200px; margin-top:10px;">
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-default" onclick="location.href='/admin/goods/list'">取消</button>
+                                <button type="button" class="btn btn-primary" id="confirmAddBtn">确认添加</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- ==================== 订单列表 ==================== -->
+                <div th:if="${activeSubMenu == 'orderList'}" id="orderListPanel">
+                    <div class="panel-header">
+                        <div class="panel-title">订单列表</div>
+                    </div>
+                    
+                    <!-- 搜索栏 -->
+                    <div class="search-bar">
+                        <form action="/admin/order/list" method="get">
+                            <div class="search-group">
+                                <span class="search-label">收货人</span>
+                                <input type="text" name="receiverName" th:value="${receiverName}" class="search-input" placeholder="收货人精准查询">
+                            </div>
+                            <div class="search-group">
+                                <span class="search-label">订单号</span>
+                                <input type="text" name="orderId" th:value="${orderId}" class="search-input" placeholder="订单号模糊查询">
+                            </div>
+                            <div class="search-group">
+                                <span class="search-label">手机号</span>
+                                <input type="text" name="phone" th:value="${phone}" class="search-input" placeholder="手机号模糊查询">
+                            </div>
+                            <button type="submit" class="search-btn">搜索</button>
+                            <button type="button" class="search-btn" onclick="location.href='/admin/order/list'">重置</button>
+                        </form>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>订单编号</th>
+                                    <th>总金额</th>
+                                    <th>商品数量</th>
+                                    <th>支付方式</th>
+                                    <th>收货人</th>
+                                    <th>联系电话</th>
+                                    <th>订单状态</th>
+                                    <th>下单时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${orderList == null || orderList.isEmpty()}">
+                                    <td colspan="9" class="empty-state">
+                                        <div class="empty-icon">📋</div>
+                                        <div>暂无订单</div>
+                                    </td>
+                                </tr>
+                                <tr th:each="order : ${orderList}">
+                                    <td th:text="${order.id}"></td>
+                                    <td th:text="'¥' + ${order.total}"></td>
+                                    <td th:text="${order.amount}"></td>
+                                    <td>
+                                        <span th:if="${order.paytype == 1}">微信支付</span>
+                                        <span th:if="${order.paytype == 2}">支付宝</span>
+                                        <span th:if="${order.paytype == 3}">货到付款</span>
+                                    </td>
+                                    <td th:text="${order.name}"></td>
+                                    <td th:text="${order.phone}"></td>
+                                    <td>
+                                        <!-- 状态：1未付款 2已付款/未发货 3已发货 4已完成 -->
+                                        <span th:if="${order.status == 1}" class="status-tag status-unpaid">未付款</span>
+                                        <span th:if="${order.status == 2}" class="status-tag status-paid">未发货</span>
+                                        <span th:if="${order.status == 3}" class="status-tag status-shipped">已发货</span>
+                                        <span th:if="${order.status == 4}" class="status-tag status-completed">已完成</span>
+                                    </td>
+                                    <td th:text="${order.datetime}"></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <!-- 状态2（未发货）：显示发货和查看详情 -->
+                                            <button th:if="${order.status == 2}" class="btn btn-primary ship-btn" style="padding: 4px 10px; font-size: 12px;" th:data-order-id="${order.id}">发货</button>
+                                            <!-- 状态3（已发货）：显示完成和查看详情 -->
+                                            <button th:if="${order.status == 3}" class="btn btn-success complete-btn" style="padding: 4px 10px; font-size: 12px;" th:data-order-id="${order.id}">完成</button>
+                                            <!-- 查看详情按钮（所有状态都显示） -->
+                                            <button class="btn btn-info order-detail-btn" style="padding: 4px 10px; font-size: 12px;" th:data-order-id="${order.id}">查看详情</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    <div th:if="${orderList != null && !orderList.isEmpty()}" class="pagination-bar">
+                        <div class="pagination-info">总共[[${totalCount}]]条记录 · 总共[[${totalPages}]]页 · 当前第[[${currentPage}]]页</div>
+                        <div class="pagination">
+                            <a th:href="@{/admin/order/list(page=1, receiverName=${receiverName}, orderId=${orderId}, phone=${phone})}">首页</a>
+                            <a th:if="${currentPage > 1}" th:href="@{/admin/order/list(page=${currentPage - 1}, receiverName=${receiverName}, orderId=${orderId}, phone=${phone})}">上一页</a>
+                            <span th:if="${currentPage <= 1}" style="padding: 8px 15px; color: #999;">上一页</span>
+                            <span class="current">[[${currentPage}]]</span>
+                            <a th:if="${currentPage < totalPages}" th:href="@{/admin/order/list(page=${currentPage + 1}, receiverName=${receiverName}, orderId=${orderId}, phone=${phone})}">下一页</a>
+                            <span th:if="${currentPage >= totalPages}" style="padding: 8px 15px; color: #999;">下一页</span>
+                            <a th:href="@{/admin/order/list(page=${totalPages}, receiverName=${receiverName}, orderId=${orderId}, phone=${phone})}">尾页</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${activeSubMenu != 'userList' && activeSubMenu != 'goodsList' && activeSubMenu != 'goodsAdd' && activeSubMenu != 'orderList'}" id="defaultPanel">
+                    <div class="welcome-panel">
+                        <div class="welcome-icon">🎂</div>
+                        <div class="welcome-title">欢迎来到蛋糕系统管理后台</div>
+                        <div class="welcome-desc">请从左侧菜单选择功能模块</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .modal-custom .modal-content {
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        .modal-custom .modal-header {
+            background: linear-gradient(135deg, #faf6f1 0%, #f5efe6 100%);
+            border-bottom: 1px solid #f0e6d8;
+            padding: 20px 24px;
+        }
+        
+        .modal-custom .modal-title {
+            color: #5c4033;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .modal-custom .modal-body {
+            padding: 24px;
+        }
+        
+        .goods-detail-card {
+            display: flex;
+            gap: 20px;
+            padding: 24px;
+            background: linear-gradient(135deg, #fffdf5 0%, #fff8f0 100%);
+            border-radius: 16px;
+        }
+        
+        .goods-detail-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 12px;
+            flex-shrink: 0;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+        
+        .goods-detail-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        
+        .goods-detail-info {
+            flex: 1;
+        }
+        
+        .goods-detail-name {
+            font-size: 20px;
+            color: #5c4033;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .goods-detail-price {
+            font-size: 24px;
+            color: #c75b39;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .goods-detail-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .meta-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #f0e6d8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .meta-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .meta-value {
+            font-size: 14px;
+            color: #444;
+            font-weight: 500;
+        }
+        
+        .goods-detail-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            padding-top: 16px;
+            border-top: 1px dashed #f0e6d8;
+        }
+        
+        /* ==================== 订单状态标签 ==================== */
+        .status-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-unpaid {
+            background: #f0f0f0;
+            color: #999;
+        }
+        .status-paid {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-shipped {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        /* ==================== 订单详情弹窗 ==================== */
+        .order-detail-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .detail-card {
+            background: #fdfcf8;
+            border: 1px solid #f0e6d8;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .detail-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #5c4033;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0e6d8;
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .detail-label {
+            font-size: 12px;
+            color: #999;
+        }
+        .detail-value {
+            font-size: 14px;
+            color: #333;
+            word-break: break-all;
+        }
+        .order-price {
+            color: #c75b39;
+            font-weight: 600;
+        }
+        
+        /* 商品列表表格 */
+        .detail-goods-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .detail-goods-table th {
+            background: #faf6f1;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #5c4033;
+            border-bottom: 2px solid #f0e6d8;
+        }
+        .detail-goods-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0e6d8;
+        }
+        .detail-goods-table tr:hover {
+            background: #fffdf5;
+        }
+        .goods-thumb {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #f5f5f5;
+        }
+    </style>
+    
+    <div class="modal fade modal-custom" id="goodsDetailModal" tabindex="-1" role="dialog" aria-labelledby="goodsDetailModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="goodsDetailModalLabel">📦 商品详情</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="goods-detail-card">
+                        <div class="goods-detail-image" id="detailGoodsImage">
+                            🍰
+                        </div>
+                        <div class="goods-detail-info">
+                            <div class="goods-detail-name" id="detailGoodsName"></div>
+                            <div class="goods-detail-price" id="detailGoodsPrice"></div>
+                            <div class="goods-detail-meta">
+                                <div class="meta-item">
+                                    <div class="meta-icon">📦</div>
+                                    <div>
+                                        <div class="meta-label">库存</div>
+                                        <div class="meta-value" id="detailGoodsStock"></div>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-icon">🏷️</div>
+                                    <div>
+                                        <div class="meta-label">类别</div>
+                                        <div class="meta-value" id="detailGoodsType"></div>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-icon">🆔</div>
+                                    <div>
+                                        <div class="meta-label">商品ID</div>
+                                        <div class="meta-value" id="detailGoodsId"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="goods-detail-desc" id="detailGoodsDesc"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #f0e6d8;">
+                    <button type="button" class="btn btn-default" style="background: #f5f5f5; border-color: #ddd;" data-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="goodsEditModal" tabindex="-1" role="dialog" aria-labelledby="goodsEditModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="goodsEditModalLabel">编辑商品</h4>
+                </div>
+                <div class="modal-body">
+                    <form id="editGoodsForm" enctype="multipart/form-data">
+                        <input type="hidden" name="id" id="editGoodsId">
+                        <input type="hidden" name="existingCover" id="editExistingCover">
+                        <input type="hidden" name="existingImage1" id="editExistingImage1">
+                        <input type="hidden" name="existingImage2" id="editExistingImage2">
+                        <div class="form-group">
+                            <label>商品名称</label>
+                            <input type="text" class="form-control" name="name" id="editGoodsName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>价格</label>
+                            <input type="text" class="form-control" name="price" id="editGoodsPrice" required>
+                        </div>
+                        <div class="form-group">
+                            <label>库存</label>
+                            <input type="number" class="form-control" name="stock" id="editGoodsStock" required>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea class="form-control" name="intro" id="editGoodsDesc" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>类别</label>
+                            <select class="form-control" name="type_id" id="editGoodsType">
+                                <option th:each="type : ${types}" th:value="${type.id}" th:text="${type.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>当前封面图片</label>
+                            <div>
+                                <img id="editCoverPreview" src="" alt="封面图片" style="max-width:150px; max-height:150px; display:none;">
+                            </div>
+                            <label style="margin-top:5px;">更换封面图片</label>
+                            <input type="file" class="form-control" name="cover" accept="image/*" onchange="previewImage(this, 'editCoverPreview')">
+                        </div>
+                        <div class="form-group">
+                            <label>当前图片1</label>
+                            <div>
+                                <img id="editImage1Preview" src="" alt="图片1" style="max-width:150px; max-height:150px; display:none;">
+                            </div>
+                            <label style="margin-top:5px;">更换图片1</label>
+                            <input type="file" class="form-control" name="image1" accept="image/*" onchange="previewImage(this, 'editImage1Preview')">
+                        </div>
+                        <div class="form-group">
+                            <label>当前图片2</label>
+                            <div>
+                                <img id="editImage2Preview" src="" alt="图片2" style="max-width:150px; max-height:150px; display:none;">
+                            </div>
+                            <label style="margin-top:5px;">更换图片2</label>
+                            <input type="file" class="form-control" name="image2" accept="image/*" onchange="previewImage(this, 'editImage2Preview')">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmEditBtn">确认修改</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="goodsDeleteModal" tabindex="-1" role="dialog" aria-labelledby="goodsDeleteModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="goodsDeleteModalLabel">删除确认</h4>
+                </div>
+                <div class="modal-body">
+                    <p>确定要删除该商品吗？</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">确认删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <form id="deleteGoodsForm" action="/admin/goods/delete" method="post" style="display: none;">
+        <input type="hidden" name="goodsId" id="deleteGoodsId">
+    </form>
+    
+    <!-- ==================== 订单详情弹窗 ==================== -->
+    <div class="modal fade modal-custom" id="orderDetailModal" tabindex="-1" role="dialog" aria-labelledby="orderDetailModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="orderDetailModalLabel">📋 订单详情</h4>
+                </div>
+                <div class="modal-body" id="orderDetailBody">
+                    <!-- 动态加载订单详情内容 -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="auditModal" tabindex="-1" role="dialog" aria-labelledby="auditModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="auditModalLabel">用户审核确认</h4>
+                </div>
+                <div class="modal-body">
+                    <p>确定要审核通过该用户吗？</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmAuditBtn">确认审核</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <form id="auditForm" action="/admin/user/audit" method="post" style="display: none;">
+        <input type="hidden" name="userId" id="auditUserId">
+        <input type="hidden" name="page" id="auditPage">
+    </form>
+    
+    <div class="modal fade" id="permissionModal" tabindex="-1" role="dialog" aria-labelledby="permissionModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="permissionModalLabel">权限管理</h4>
+                </div>
+                <div class="modal-body">
+                    <p>请选择用户权限：</p>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="permission" value="1" checked> 管理员
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="permission" value="0"> 普通用户
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmPermissionBtn">确认修改</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <form id="permissionForm" action="/admin/user/updatePermission" method="post" style="display: none;">
+        <input type="hidden" name="userId" id="permissionUserId">
+        <input type="hidden" name="page" id="permissionPage">
+        <input type="hidden" name="isadmin" id="permissionIsadmin">
+    </form>
+    
+    <script type="text/javascript">
+        var currentUserId = null;
+        var currentPage = null;
+        var currentGoodsId = null;
+        
+        function showSuccessMessage(message) {
+            if (typeof $.zui !== 'undefined' && $.zui.notify) {
+                $.zui.notify(message, {type: 'success', icon: 'check', placement: 'center'});
+            } else {
+                var successMsg = document.createElement('div');
+                successMsg.className = 'notify notify-success';
+                successMsg.innerHTML = '<i style="margin-right:8px;">✓</i> ' + message;
+                successMsg.style.cssText = 'position:fixed;top:20%;left:50%;transform:translateX(-50%);padding:15px 30px;background:#27ae60;color:#fff;border-radius:4px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.2);font-size:14px;min-width:200px;text-align:center;';
+                document.body.appendChild(successMsg);
+                setTimeout(function() {
+                    successMsg.style.opacity = '0';
+                    successMsg.style.transform = 'translateX(-50%) translateY(-20px)';
+                    successMsg.style.transition = 'all 0.3s ease';
+                    setTimeout(function() {
+                        document.body.removeChild(successMsg);
+                    }, 300);
+                }, 2500);
+            }
+        }
+        
+        function showErrorMessage(message) {
+            if (typeof $.zui !== 'undefined' && $.zui.notify) {
+                $.zui.notify(message, {type: 'danger', icon: 'times', placement: 'center'});
+            } else {
+                var errorMsg = document.createElement('div');
+                errorMsg.className = 'notify notify-error';
+                errorMsg.innerHTML = '<i style="margin-right:8px;">✗</i> ' + message;
+                errorMsg.style.cssText = 'position:fixed;top:20%;left:50%;transform:translateX(-50%);padding:15px 30px;background:#e74c3c;color:#fff;border-radius:4px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.2);font-size:14px;min-width:200px;text-align:center;';
+                document.body.appendChild(errorMsg);
+                setTimeout(function() {
+                    errorMsg.style.opacity = '0';
+                    errorMsg.style.transform = 'translateX(-50%) translateY(-20px)';
+                    errorMsg.style.transition = 'all 0.3s ease';
+                    setTimeout(function() {
+                        document.body.removeChild(errorMsg);
+                    }, 300);
+                }, 2500);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('[DEBUG] Document ready - DOM loaded');
+            console.log('[DEBUG] jQuery loaded:', typeof $ !== 'undefined');
+            
+            if (document.getElementById('auditSuccessFlag') && document.getElementById('auditSuccessFlag').value === 'true') {
+                showSuccessMessage('审核成功！');
+            }
+            
+            if (document.getElementById('permissionSuccessFlag') && document.getElementById('permissionSuccessFlag').value === 'true') {
+                showSuccessMessage('权限修改成功！');
+            }
+            
+            var menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(function(item) {
+                item.addEventListener('click', function() {
+                    var menuId = this.id;
+                    var submenuId = menuId.replace('Menu', 'Submenu');
+                    
+                    document.querySelectorAll('.menu-item').forEach(function(el) { el.classList.remove('active'); });
+                    document.querySelectorAll('.submenu').forEach(function(el) { el.style.display = 'none'; });
+                    document.querySelectorAll('.submenu-item').forEach(function(el) { el.classList.remove('active'); });
+                    document.querySelectorAll('.expand-icon').forEach(function(el) { el.classList.remove('open'); });
+                    
+                    this.classList.add('active');
+                    var submenu = document.getElementById(submenuId);
+                    if (submenu) {
+                        submenu.style.display = 'block';
+                    }
+                    var expandIcon = this.querySelector('.expand-icon');
+                    if (expandIcon) {
+                        expandIcon.classList.add('open');
+                    }
+                });
+            });
+            
+            var submenuItems = document.querySelectorAll('.submenu-item');
+            submenuItems.forEach(function(item) {
+                item.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    document.querySelectorAll('.submenu-item').forEach(function(el) { el.classList.remove('active'); });
+                    this.classList.add('active');
+
+                    var url = this.getAttribute('data-url');
+                    if (url) {
+                        var title = this.textContent;
+                        var parentTitle = this.parentElement.previousElementSibling.textContent.replace('▶', '').trim();
+                        var pageTitle = document.getElementById('pageTitle');
+                        if (pageTitle) {
+                            pageTitle.textContent = parentTitle + ' - ' + title;
+                        }
+
+                        // 使用 AJAX 加载内容，而不是整页刷新
+                        if (url.startsWith('/admin/')) {
+                            loadContent(url + '/fragment');
+                        }
+                    }
+                });
+            });
+
+            // ==================== AJAX 内容加载 ====================
+            function loadContent(fragmentUrl) {
+                var contentPanel = document.getElementById('contentPanel');
+                if (!contentPanel) return;
+
+                contentPanel.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#999;font-size:14px;">正在加载...</div>';
+
+                $.get(fragmentUrl, function(html) {
+                    // 1. 提取 <style> 标签并注入到 head
+                    var tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = html;
+
+                    var styleTags = tempDiv.querySelectorAll('style');
+                    for (var i = 0; i < styleTags.length; i++) {
+                        var newStyle = document.createElement('style');
+                        newStyle.textContent = styleTags[i].textContent;
+                        document.head.appendChild(newStyle);
+                        styleTags[i].remove();
+                    }
+
+                    // 2. 提取 <script> 标签并执行
+                    var scriptTags = tempDiv.querySelectorAll('script');
+                    var scriptTexts = [];
+                    for (var j = 0; j < scriptTags.length; j++) {
+                        scriptTexts.push(scriptTags[j].textContent);
+                        scriptTags[j].remove();
+                    }
+
+                    // 3. 注入剩余 HTML 内容
+                    contentPanel.innerHTML = tempDiv.innerHTML;
+
+                    // 4. 执行脚本（在DOM插入之后）
+                    for (var k = 0; k < scriptTexts.length; k++) {
+                        try {
+                            eval(scriptTexts[k]);
+                        } catch (err) {
+                            console.log('脚本执行错误:', err);
+                        }
+                    }
+                }).fail(function() {
+                    contentPanel.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#e74c3c;font-size:14px;">加载失败</div>';
+                });
+            }
+
+            // ==================== 分页AJAX事件处理（事件委托） ====================
+            $(document).on('click', 'a.pagination-ajax', function(e) {
+                e.preventDefault();
+                var url = $(this).attr('href');
+                if (url && url.length > 0) {
+                    loadContent(url);
+                }
+            });
+
+            // 兼容：处理普通分页链接（th:href）
+            $(document).on('click', '.pagination a', function(e) {
+                var href = $(this).attr('href');
+                if (href && href.startsWith('/admin/') && !$(this).hasClass('pagination-ajax')) {
+                    // 转换为 AJAX 请求 - 如果链接包含 /fragment 则直接使用，否则附加
+                    var fragmentUrl = href.indexOf('/fragment') > -1 ? href : (href.replace(/\?$/, '') + (href.indexOf('?') > -1 ? '&' : '?') + '_fragment=true');
+                    // 实际上更简单的做法是：用链接参数重建一个fragment URL
+                    var baseUrl = href.split('?')[0];
+                    var queryStr = href.indexOf('?') > -1 ? href.split('?')[1] : '';
+                    var fragmentBase = baseUrl.endsWith('/fragment') ? baseUrl : baseUrl + '/fragment';
+                    var finalUrl = queryStr.length > 0 ? fragmentBase + '?' + queryStr : fragmentBase;
+
+                    e.preventDefault();
+                    loadContent(finalUrl);
+                }
+            });
+            
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('audit-btn')) {
+                    currentUserId = e.target.getAttribute('data-user-id');
+                    currentPage = e.target.getAttribute('data-page');
+                    $('#auditModal').modal('show');
+                }
+                
+                if (e.target.classList.contains('permission-btn')) {
+                    currentUserId = e.target.getAttribute('data-user-id');
+                    currentPage = e.target.getAttribute('data-page');
+                    $('#permissionModal').modal('show');
+                }
+                
+                if (e.target.classList.contains('goods-detail-btn')) {
+                    var goodsId = e.target.getAttribute('data-goods-id');
+                    $.get('/admin/goods/detail?goodsId=' + goodsId, function(data) {
+                        if (data) {
+                            $('#detailGoodsId').text(data.id);
+                            $('#detailGoodsName').text(data.name);
+                            $('#detailGoodsPrice').text('¥ ' + data.price);
+                            $('#detailGoodsStock').text(data.stock + ' 件');
+                            $('#detailGoodsDesc').text(data.intro || '暂无描述');
+                            $('#detailGoodsType').text(data.typeName || '未分类');
+                            if (data.cover && data.cover !== '') {
+                                $('#detailGoodsImage').html('<img src="' + data.cover + '" alt="' + data.name + '">');
+                            } else {
+                                $('#detailGoodsImage').text('🍰');
+                            }
+                            $('#goodsDetailModal').modal('show');
+                        } else {
+                            showErrorMessage('获取商品详情失败');
+                        }
+                    }).fail(function() {
+                        showErrorMessage('获取商品详情失败');
+                    });
+                }
+                
+                if (e.target.classList.contains('goods-edit-btn')) {
+                    var goodsId = e.target.getAttribute('data-goods-id');
+                    $.get('/admin/goods/detail?goodsId=' + goodsId, function(data) {
+                        if (data) {
+                            $('#editGoodsId').val(data.id);
+                            $('#editGoodsName').val(data.name);
+                            $('#editGoodsPrice').val(data.price);
+                            $('#editGoodsStock').val(data.stock);
+                            $('#editGoodsDesc').val(data.intro);
+                            $('#editGoodsType').val(data.type_id);
+                            
+                            $('#editExistingCover').val(data.cover || '/picture/default.jpg');
+                            $('#editExistingImage1').val(data.image1 || '/picture/default.jpg');
+                            $('#editExistingImage2').val(data.image2 || '/picture/default.jpg');
+                            
+                            var coverImg = $('#editCoverPreview');
+                            if (data.cover && data.cover !== '/picture/default.jpg') {
+                                coverImg.attr('src', data.cover);
+                                coverImg.show();
+                            } else {
+                                coverImg.hide();
+                            }
+                            var img1 = $('#editImage1Preview');
+                            if (data.image1 && data.image1 !== '/picture/default.jpg') {
+                                img1.attr('src', data.image1);
+                                img1.show();
+                            } else {
+                                img1.hide();
+                            }
+                            var img2 = $('#editImage2Preview');
+                            if (data.image2 && data.image2 !== '/picture/default.jpg') {
+                                img2.attr('src', data.image2);
+                                img2.show();
+                            } else {
+                                img2.hide();
+                            }
+                            
+                            $('#goodsEditModal').modal('show');
+                        } else {
+                            showErrorMessage('获取商品信息失败');
+                        }
+                    }).fail(function() {
+                        showErrorMessage('获取商品信息失败');
+                    });
+                }
+                
+                if (e.target.classList.contains('goods-delete-btn')) {
+                    currentGoodsId = e.target.getAttribute('data-goods-id');
+                    $('#goodsDeleteModal').modal('show');
+                }
+            });
+            
+            document.getElementById('confirmAuditBtn').addEventListener('click', function() {
+                document.getElementById('auditUserId').value = currentUserId;
+                document.getElementById('auditPage').value = currentPage;
+                document.getElementById('auditForm').submit();
+            });
+            
+            document.getElementById('confirmPermissionBtn').addEventListener('click', function() {
+                var isadmin = document.querySelector('input[name="permission"]:checked').value;
+                document.getElementById('permissionUserId').value = currentUserId;
+                document.getElementById('permissionPage').value = currentPage;
+                document.getElementById('permissionIsadmin').value = isadmin;
+                document.getElementById('permissionForm').submit();
+            });
+            
+            if (document.getElementById('confirmEditBtn')) {
+                document.getElementById('confirmEditBtn').addEventListener('click', function() {
+                    var formData = new FormData(document.getElementById('editGoodsForm'));
+                    console.log('[DEBUG] 编辑表单提交');
+                    $.ajax({
+                        url: '/admin/goods/update',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            console.log('[DEBUG] 服务器响应:', response);
+                            $('#goodsEditModal').modal('hide');
+                            if (response && response.success) {
+                                showSuccessMessage('商品修改成功！');
+                                setTimeout(function() {
+                                    location.reload();
+                                }, 1000);
+                            } else {
+                                showErrorMessage(response ? response.message : '商品修改失败');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.log('[DEBUG] AJAX失败:', status, error);
+                            showErrorMessage('商品修改失败: ' + error);
+                        }
+                    });
+                });
+            }
+            
+            if (document.getElementById('confirmDeleteBtn')) {
+                document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+                    $.post('/admin/goods/delete', {goodsId: currentGoodsId}, function(response) {
+                        $('#goodsDeleteModal').modal('hide');
+                        if (response.success) {
+                            showSuccessMessage('商品删除成功！');
+                        } else {
+                            showErrorMessage(response.message);
+                        }
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1000);
+                    }).fail(function() {
+                        $('#goodsDeleteModal').modal('hide');
+                        showErrorMessage('删除失败');
+                    });
+                });
+            }
+            
+            if (document.getElementById('confirmAddBtn')) {
+                document.getElementById('confirmAddBtn').addEventListener('click', function() {
+                    var formData = new FormData(document.getElementById('addGoodsForm'));
+                    console.log('[DEBUG] 新增商品表单数据:', formData);
+                    $.ajax({
+                        url: '/admin/goods/save',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            console.log('[DEBUG] 服务器响应:', response);
+                            if (response && response.success) {
+                                showSuccessMessage('商品新增成功！');
+                                setTimeout(function() {
+                                    location.href = '/admin/goods/list';
+                                }, 1000);
+                            } else {
+                                showErrorMessage(response ? response.message : '商品新增失败');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.log('[DEBUG] AJAX失败:', status, error);
+                            showErrorMessage('商品新增失败: ' + error);
+                        }
+                    });
+                });
+            }
+            
+            // ==================== 订单管理交互逻辑 ====================
+            
+            // 发货按钮 - 使用事件委托确保动态元素也能触发
+            $(document).on('click', '.ship-btn', function() {
+                var orderId = $(this).data('order-id');
+                console.log('[DEBUG] 发货按钮点击，订单ID:', orderId);
+                if (confirm('确定要发货吗？')) {
+                    $.post('/admin/order/ship', {orderId: orderId}, function(response) {
+                        console.log('[DEBUG] 发货响应:', response);
+                        if (response.success) {
+                            showSuccessMessage('发货成功！');
+                            setTimeout(function() { location.reload(); }, 1000);
+                        } else {
+                            showErrorMessage(response.message);
+                        }
+                    }).fail(function(xhr, status, error) {
+                        console.log('[DEBUG] 发货请求失败:', status, error);
+                        showErrorMessage('发货失败');
+                    });
+                }
+            });
+            
+            // 完成按钮 - 使用事件委托确保动态元素也能触发
+            $(document).on('click', '.complete-btn', function() {
+                var orderId = $(this).data('order-id');
+                console.log('[DEBUG] 完成按钮点击，订单ID:', orderId);
+                if (confirm('确定要完成该订单吗？')) {
+                    $.post('/admin/order/complete', {orderId: orderId}, function(response) {
+                        console.log('[DEBUG] 完成响应:', response);
+                        if (response.success) {
+                            showSuccessMessage('订单已完成！');
+                            setTimeout(function() { location.reload(); }, 1000);
+                        } else {
+                            showErrorMessage(response.message);
+                        }
+                    }).fail(function(xhr, status, error) {
+                        console.log('[DEBUG] 完成请求失败:', status, error);
+                        showErrorMessage('操作失败');
+                    });
+                }
+            });
+            
+            // 查看详情按钮 - 使用事件委托确保动态元素也能触发
+            $(document).on('click', '.order-detail-btn', function() {
+                var orderId = $(this).data('order-id');
+                console.log('[DEBUG] 查看详情按钮点击，订单ID:', orderId);
+                $.get('/admin/order/detail', {orderId: orderId}, function(response) {
+                    console.log('[DEBUG] 详情响应:', response);
+                    if (response.success && response.data) {
+                        var order = response.data.order;
+                        var items = response.data.orderItems || [];
+                        
+                        // 支付方式映射
+                        var paytypeMap = {1: '微信支付', 2: '支付宝', 3: '货到付款'};
+                        // 状态映射
+                        var statusMap = {1: '未付款', 2: '未发货', 3: '已发货', 4: '已完成'};
+                        
+                        var html = '<div class="order-detail-section">';
+                        
+                        // 收件信息
+                        html += '<div class="detail-card">';
+                        html += '<div class="detail-card-title">📮 收件信息</div>';
+                        html += '<div class="detail-grid">';
+                        html += '<div class="detail-item"><span class="detail-label">收货人</span><span class="detail-value">' + (order.name || '') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">联系电话</span><span class="detail-value">' + (order.phone || '') + '</span></div>';
+                        html += '<div class="detail-item" style="grid-column: 1 / -1;"><span class="detail-label">收货地址</span><span class="detail-value">' + (order.address || '') + '</span></div>';
+                        html += '</div>';
+                        html += '</div>';
+                        
+                        // 订单信息
+                        html += '<div class="detail-card">';
+                        html += '<div class="detail-card-title">📋 订单信息</div>';
+                        html += '<div class="detail-grid">';
+                        html += '<div class="detail-item"><span class="detail-label">订单编号</span><span class="detail-value">' + (order.id || '') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">总金额</span><span class="detail-value order-price">¥' + (order.total || 0) + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">商品总数</span><span class="detail-value">' + (order.amount || 0) + ' 件</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">支付方式</span><span class="detail-value">' + (paytypeMap[order.paytype] || '未知') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">订单状态</span><span class="detail-value"><span class="status-tag">' + (statusMap[order.status] || '未知') + '</span></span></div>';
+                        html += '<div class="detail-item" style="grid-column: 1 / -1;"><span class="detail-label">下单时间</span><span class="detail-value">' + (order.datetime || '') + '</span></div>';
+                        html += '</div>';
+                        html += '</div>';
+                        
+                        // 商品信息
+                        html += '<div class="detail-card">';
+                        html += '<div class="detail-card-title">🎂 商品信息</div>';
+                        if (items.length > 0) {
+                            html += '<table class="detail-goods-table">';
+                            html += '<thead><tr><th>商品名称</th><th>封面</th><th>单价</th><th>数量</th><th>小计</th></tr></thead>';
+                            html += '<tbody>';
+                            for (var i = 0; i < items.length; i++) {
+                                var item = items[i];
+                                html += '<tr>';
+                                html += '<td>' + (item.goods_name || '未知商品') + '</td>';
+                                html += '<td><img src="' + (item.goods_cover || '/picture/default.jpg') + '" alt="商品图片" class="goods-thumb"></td>';
+                                html += '<td>¥' + (item.price || 0) + '</td>';
+                                html += '<td>' + (item.amount || 0) + '</td>';
+                                html += '<td class="order-price">¥' + ((item.price || 0) * (item.amount || 0)).toFixed(2) + '</td>';
+                                html += '</tr>';
+                            }
+                            html += '</tbody></table>';
+                        } else {
+                            html += '<p style="text-align:center;color:#999;padding:20px;">暂无商品信息</p>';
+                        }
+                        html += '</div>';
+                        
+                        html += '</div>';
+                        
+                        $('#orderDetailBody').html(html);
+                        $('#orderDetailModal').modal('show');
+                    } else {
+                        showErrorMessage(response.message || '获取订单详情失败');
+                    }
+                }).fail(function(xhr, status, error) {
+                    console.log('[DEBUG] 详情请求失败:', status, error);
+                    showErrorMessage('获取订单详情失败');
+                });
+            });
+        });
+        
+        function previewImage(input, previewId) {
+            var preview = document.getElementById(previewId);
+            var file = input.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = '';
+                preview.style.display = 'none';
+            }
+        }
+        
+        function searchGoods() {
+            var name = document.getElementById('searchName').value;
+            var category = document.getElementById('searchCategory').value;
+            alert('搜索功能开发中...\n商品名称: ' + name + '\n分类: ' + category);
+        }
+    </script>
+</body>
+</html>

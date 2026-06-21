@@ -1,0 +1,312 @@
+<!-- page-title: 配送历史 -->
+<div id="historyPanel">
+    <style>
+        .hist-wrap {
+            padding: 16px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        /* ===== 日期筛选器 ===== */
+        .hist-filter {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+        }
+        .hist-filter::-webkit-scrollbar { display: none; }
+        .hist-filter .filter-btn {
+            flex-shrink: 0;
+            padding: 8px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #6b7280;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .hist-filter .filter-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 2px 8px rgba(245,158,11,0.2);
+        }
+        .hist-filter .filter-btn:active { transform: scale(0.95); }
+        .hist-filter .filter-btn .date-picker {
+            display: none;
+        }
+
+        /* ===== 统计摘要 ===== */
+        .hist-summary {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .hist-summary .summary-item {
+            flex: 1;
+            background: #fff;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .hist-summary .summary-item .s-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #f59e0b;
+        }
+        .hist-summary .summary-item .s-label {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        /* ===== 历史列表 ===== */
+        .hist-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .hist-item {
+            background: #fff;
+            border-radius: 10px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .hist-item:active { transform: scale(0.98); }
+        .hist-item .hi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .hist-item .hi-header .hi-order {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .hist-item .hi-header .hi-status {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        .hist-item .hi-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .hist-item .hi-body .hi-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+        .hist-item .hi-body .hi-info .hi-addr {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .hist-item .hi-body .hi-amount {
+            text-align: right;
+        }
+        .hist-item .hi-body .hi-amount .hi-fee {
+            font-size: 15px;
+            font-weight: 700;
+            color: #f59e0b;
+        }
+        .hist-item .hi-body .hi-amount .hi-time {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 2px;
+            display: block;
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+        .empty-state .empty-icon { font-size: 56px; margin-bottom: 12px; opacity: 0.4; }
+        .empty-state .empty-text { font-size: 15px; }
+    </style>
+
+    <div class="hist-wrap">
+        <!-- ===== 日期筛选 ===== -->
+        <div class="hist-filter" id="dateFilter">
+            <button class="filter-btn active" data-range="today">今日</button>
+            <button class="filter-btn" data-range="week">本周</button>
+            <button class="filter-btn" data-range="month">本月</button>
+            <button class="filter-btn" data-range="custom" onclick="document.getElementById('customDateInput').showPicker ? document.getElementById('customDateInput').showPicker() : document.getElementById('customDateInput').click()">
+                自定义
+                <input type="date" id="customDateInput" class="date-picker" onchange="onCustomDate(this.value)">
+            </button>
+        </div>
+
+        <!-- ===== 统计摘要 ===== -->
+        <div class="hist-summary">
+            <div class="summary-item">
+                <div class="s-value" th:text="${historyStats != null ? historyStats.totalOrders : 0}">0</div>
+                <div class="s-label">配送单数</div>
+            </div>
+            <div class="summary-item">
+                <div class="s-value" th:text="'¥' + (${historyStats != null and historyStats.totalIncome != null} ? #numbers.formatDecimal(historyStats.totalIncome, 0, 2) : '0.00')">¥0</div>
+                <div class="s-label">配送收入</div>
+            </div>
+        </div>
+
+        <!-- ===== 历史列表 ===== -->
+        <div class="hist-list" id="historyListContainer">
+            <div th:if="${historyList == null or #lists.isEmpty(historyList)}">
+                <div class="empty-state">
+                    <div class="empty-icon">📜</div>
+                    <div class="empty-text">暂无配送记录</div>
+                </div>
+            </div>
+            <div th:each="item : ${historyList}" class="hist-item" th:onclick="'viewDetail(' + ${item.id} + ')'">
+                <div class="hi-header">
+                    <span class="hi-order" th:text="'#' + ${item.orderId}">#ORDER001</span>
+                    <span class="hi-status">已送达</span>
+                </div>
+                <div class="hi-body">
+                    <div class="hi-info">
+                        <div class="hi-addr">
+                            <span>📍</span>
+                            <span th:text="${item.address != null ? item.address : '--'}">用户地址</span>
+                        </div>
+                    </div>
+                    <div class="hi-amount">
+                        <div class="hi-fee" th:text="'¥' + (${item.riderIncome != null} ? #numbers.formatDecimal(item.riderIncome, 0, 2) : '0.00')">¥0.00</div>
+                        <span class="hi-time" th:text="${item.deliveryTime != null ? item.deliveryTime : '--'}">送达时间</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="none">
+        (function() {
+            // ===== 日期筛选切换 =====
+            var filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    if (this.getAttribute('data-range') === 'custom') return;
+                    filterBtns.forEach(function(b) { b.classList.remove('active'); });
+                    this.classList.add('active');
+
+                    var range = this.getAttribute('data-range');
+                    loadHistory(range);
+                });
+            });
+        })();
+
+        // ===== 自定义日期 =====
+        function onCustomDate(val) {
+            if (!val) return;
+            var btns = document.querySelectorAll('.filter-btn');
+            btns.forEach(function(b) { b.classList.remove('active'); });
+            // 查找自定义按钮并激活
+            btns.forEach(function(b) {
+                if (b.getAttribute('data-range') === 'custom') b.classList.add('active');
+            });
+            loadHistory('custom', val);
+        }
+
+        // ===== 加载历史数据 =====
+        function loadHistory(range, customDate) {
+            var contentEl = parent.document.getElementById('riderContent');
+            if (!contentEl) return;
+
+            var url = '/rider/delivery/history/fragment?range=' + range;
+            if (customDate) url += '&date=' + customDate;
+
+            contentEl.innerHTML = '<div class="content-loading"><div class="loading-spinner"></div><span>加载中...</span></div>';
+            $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'html',
+                success: function(html) {
+                    contentEl.innerHTML = '';
+                    var temp = document.createElement('div');
+                    temp.innerHTML = html;
+                    var styles = temp.querySelectorAll('style');
+                    styles.forEach(function(style) {
+                        var node = document.createElement('style');
+                        node.textContent = style.textContent || style.innerText;
+                        document.head.appendChild(node);
+                        style.remove();
+                    });
+                    var scripts = [];
+                    var scriptEls = temp.querySelectorAll('script');
+                    scriptEls.forEach(function(s) {
+                        scripts.push({ type: s.type || 'text/javascript', src: s.src, text: s.textContent || s.innerText });
+                        s.remove();
+                    });
+                    contentEl.appendChild(temp);
+                    scripts.forEach(function(s) {
+                        var sc = document.createElement('script');
+                        sc.type = s.type;
+                        sc.src ? sc.src = s.src : sc.textContent = s.text;
+                        document.head.appendChild(sc);
+                        sc.onload = function() { sc.remove(); };
+                    });
+                },
+                error: function() {
+                    contentEl.innerHTML = '<div class="empty-state"><div class="empty-icon">😵</div><div class="empty-text">加载失败</div></div>';
+                }
+            });
+        }
+
+        // ===== 查看详情 =====
+        function viewDetail(id) {
+            var contentEl = parent.document.getElementById('riderContent');
+            if (contentEl) {
+                contentEl.innerHTML = '<div class="content-loading"><div class="loading-spinner"></div><span>加载中...</span></div>';
+                $.ajax({
+                    url: '/rider/delivery/detail/' + id,
+                    type: 'GET',
+                    dataType: 'html',
+                    success: function(html) {
+                        contentEl.innerHTML = '';
+                        var temp = document.createElement('div');
+                        temp.innerHTML = html;
+                        var styles = temp.querySelectorAll('style');
+                        styles.forEach(function(style) {
+                            var node = document.createElement('style');
+                            node.textContent = style.textContent || style.innerText;
+                            document.head.appendChild(node);
+                            style.remove();
+                        });
+                        var scripts = [];
+                        var scriptEls = temp.querySelectorAll('script');
+                        scriptEls.forEach(function(s) {
+                            scripts.push({ type: s.type || 'text/javascript', src: s.src, text: s.textContent || s.innerText });
+                            s.remove();
+                        });
+                        contentEl.appendChild(temp);
+                        scripts.forEach(function(s) {
+                            var sc = document.createElement('script');
+                            sc.type = s.type;
+                            sc.src ? sc.src = s.src : sc.textContent = s.text;
+                            document.head.appendChild(sc);
+                            sc.onload = function() { sc.remove(); };
+                        });
+                    },
+                    error: function() {
+                        contentEl.innerHTML = '<div class="empty-state"><div class="empty-icon">😵</div><div class="empty-text">加载失败</div></div>';
+                    }
+                });
+            }
+        }
+    </script>
+</div>

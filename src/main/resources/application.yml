@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/cookieshop?characterEncoding=UTF-8&serverTimezone=UTC
+    username: root
+    password:
+  application:
+    name: CakeShop
+  thymeleaf:
+    cache: false
+  mvc:
+    hidden method:
+      filter:
+        enabled: true
+    static-path-pattern: /**
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# 文件上传配置
+upload:
+  path: ${user.dir}/uploads/picture/
+
+logging:
+  level:
+    '[com.fr.mapper]': debug  #日志等级
+
+# 火山引擎 AI 客服配置
+volcengine:
+  api:
+    key: ark-e14de4b3-ef19-49eb-b8fe-b372bfb5ace6-a6468
+    url: https://ark.cn-beijing.volces.com/api/v3/chat/completions
+    model: ep-20260620160635-wrggb
+
+server:
+  port: 8080
+

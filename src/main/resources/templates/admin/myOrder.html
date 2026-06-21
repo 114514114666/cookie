@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>🍰 我的订单</title>
+
+    <link type="text/css" rel="stylesheet" th:href="@{/css/main.css?v=2026052901}">
+    <link type="text/css" rel="stylesheet" th:href="@{/css/zui.min.css?v=2026052901}">
+    <script type="text/javascript" th:src="@{/js/jquery-3.0.0.js?v=2026052901}"></script>
+    <script type="text/javascript" th:src="@{/js/zui.min.js?v=2026052901}"></script>
+
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #fffdf5 0%, #fff8f0 50%, #fff5f0 100%);
+            min-height: 100vh;
+        }
+
+        .page-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            color: #5c4033;
+            font-weight: 300;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+        }
+
+        .page-header h1::before,
+        .page-header h1::after {
+            content: '·';
+            color: #d4a574;
+            margin: 0 15px;
+        }
+
+        .page-header p {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .search-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            box-shadow: 0 4px 15px rgba(212, 165, 116, 0.12);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .search-input {
+            padding: 12px 16px;
+            border: 2px solid #f0e6d8;
+            border-radius: 12px;
+            font-size: 14px;
+            width: 200px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #d4a574;
+            box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.15);
+        }
+
+        .search-btn {
+            padding: 12px 32px;
+            background: linear-gradient(135deg, #d4a574 0%, #c9965b 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 165, 116, 0.35);
+        }
+
+        .search-tip {
+            font-size: 12px;
+            color: #999;
+            margin-left: auto;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(212, 165, 116, 0.15);
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 8px 30px rgba(212, 165, 116, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .order-header {
+            background: linear-gradient(135deg, #faf6f1 0%, #f5efe6 100%);
+            padding: 24px 30px;
+            border-bottom: 1px solid #f0e6d8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .order-id {
+            font-size: 16px;
+            color: #5c4033;
+            font-weight: 500;
+        }
+
+        .order-id span {
+            color: #d4a574;
+            margin-right: 8px;
+        }
+
+        .order-time {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .status-tag {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-paid {
+            background: linear-gradient(135deg, #fff0f0 0%, #ffe8e8 100%);
+            color: #e74c3c;
+            border: 1px solid #ffd6d6;
+        }
+
+        .status-shipped {
+            background: linear-gradient(135deg, #fff8f0 0%, #fff3e8 100%);
+            color: #e67e22;
+            border: 1px solid #ffe0c8;
+        }
+
+        .status-completed {
+            background: linear-gradient(135deg, #f0f9f0 0%, #e8f5e8 100%);
+            color: #27ae60;
+            border: 1px solid #b7eb8f;
+        }
+
+        .order-content {
+            padding: 30px;
+        }
+
+        .order-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #faf6f1 0%, #f0e6d8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .info-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #bbb;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #444;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .info-value.price {
+            color: #c75b39;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .pay-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px dashed #f0e6d8;
+        }
+
+        .action-btn {
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.35);
+        }
+
+        .btn-receive {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }
+
+        .btn-receive:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.35);
+        }
+
+        .btn-detail {
+            background: linear-gradient(135deg, #d4a574 0%, #c9965b 100%);
+            color: white;
+        }
+
+        .btn-detail:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 165, 116, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(212, 165, 116, 0.1);
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+            opacity: 0.8;
+        }
+
+        .empty-title {
+            font-size: 24px;
+            color: #5c4033;
+            font-weight: 300;
+            margin-bottom: 12px;
+        }
+
+        .empty-desc {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .pagination-bar {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .pagination {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pagination a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: white;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(212, 165, 116, 0.15);
+        }
+
+        .pagination a:hover {
+            background: linear-gradient(135deg, #d4a574 0%, #c9965b 100%);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .pagination .current {
+            background: linear-gradient(135deg, #d4a574 0%, #c9965b 100%);
+            color: white;
+        }
+
+        .pagination-info {
+            margin-top: 16px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-custom .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .modal-custom .modal-header {
+            background: linear-gradient(135deg, #faf6f1 0%, #f5efe6 100%);
+            border-bottom: 1px solid #f0e6d8;
+            padding: 24px 30px;
+        }
+
+        .modal-custom .modal-title {
+            color: #5c4033;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .modal-custom .modal-body {
+            padding: 30px;
+        }
+
+        .goods-card {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fffdf5 0%, #fff8f0 100%);
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+
+        .goods-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .goods-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .goods-info {
+            flex: 1;
+        }
+
+        .goods-name {
+            font-size: 16px;
+            color: #5c4033;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .goods-price {
+            font-size: 15px;
+            color: #c75b39;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .goods-amount {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .goods-desc {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #f0e6d8;
+        }
+
+        /* ===== 评价区域样式 ===== */
+        .order-review-section {
+            padding: 20px 30px 10px;
+            background: #faf8f5;
+            border-radius: 0 0 24px 24px;
+        }
+        .review-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #f0e6d8, transparent);
+            margin-bottom: 16px;
+        }
+        .review-display {
+            padding: 8px 0;
+        }
+        .review-stars .star {
+            font-size: 22px;
+            color: #ddd;
+            margin-right: 2px;
+        }
+        .review-stars .star.active {
+            color: #f59e0b;
+        }
+        .review-score {
+            font-size: 13px;
+            color: #f59e0b;
+            margin-left: 8px;
+            font-weight: 500;
+        }
+        .review-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            margin-top: 8px;
+            padding: 12px 16px;
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #f0e6d8;
+        }
+        .review-time {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 6px;
+        }
+        .review-prompt {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        .star-rating {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+        .star-btn {
+            font-size: 28px;
+            color: #ddd;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .star-btn:hover,
+        .star-btn.active {
+            color: #f59e0b;
+            transform: scale(1.15);
+        }
+        .review-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .review-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 2px solid #f0e6d8;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+        .review-input:focus {
+            border-color: #d4a574;
+            box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.15);
+        }
+        .review-submit-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .review-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+        }
+
+        @media (max-width: 600px) {
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .order-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-actions {
+                flex-wrap: wrap;
+            }
+
+            .action-btn {
+                flex: 1;
+                min-width: 140px;
+            }
+
+            .goods-card {
+                flex-direction: column;
+            }
+
+            .goods-image {
+                width: 100%;
+                height: 180px;
+            }
+        }
+    </style>
+
+
+</head>
+<body>
+
+<div th:replace="admin/commons::topbar"></div>
+
+<div class="page-container">
+    <div class="page-header">
+        <h1>我的订单</h1>
+        <p>管理您的甜蜜订单</p>
+    </div>
+
+    <form action="/order/orderList" method="get" class="search-bar">
+        <div class="search-group">
+            <span class="search-label">🔍 订单号</span>
+            <input type="text" name="orderId" class="search-input" placeholder="请输入订单号（精确匹配）" th:value="${orderId}">
+        </div>
+        <div class="search-group">
+            <span class="search-label">👤 收货人</span>
+            <input type="text" name="receiverName" class="search-input" placeholder="请输入收货人姓名（模糊匹配）" th:value="${receiverName}">
+        </div>
+        <button type="submit" class="search-btn">搜索订单</button>
+        <span class="search-tip">💡 订单号精确搜索，收货人支持模糊搜索</span>
+    </form>
+
+    <div th:if="${totalCount == 0}">
+        <div class="empty-state">
+            <div class="empty-icon">🍰</div>
+            <div class="empty-title">暂无订单</div>
+            <div class="empty-desc">快去选购美味的蛋糕和甜点吧</div>
+        </div>
+    </div>
+
+    <div th:if="${totalCount > 0}">
+        <div th:each="order:${orderList}" class="order-card">
+            <div class="order-header">
+                <div>
+                    <span class="order-id"><span>📋</span>订单号：[[${order.id}]]</span>
+                    <span class="order-time">下单时间：[[${order.datetime}]]</span>
+                </div>
+                <!-- 订单状态 + 配送状态显示 -->
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <!-- 订单状态标签 -->
+                    <span th:if="${order.status == 2}" class="status-tag status-paid">已支付</span>
+                    <span th:if="${order.status == 3}" class="status-tag status-shipped">已发货</span>
+                    <span th:if="${order.status == 4}" class="status-tag status-completed">已完成</span>
+                    <!-- 配送状态标签 -->
+                    <span th:if="${order.status == 3}" class="status-tag" style="background: linear-gradient(135deg, #fff0f0 0%, #ffe8e8 100%); color: #e74c3c; border: 1px solid #ffd6d6;">🛵 配送中</span>
+                    <span th:if="${order.status == 4}" class="status-tag" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); color: #2e7d32; border: 1px solid #a5d6a7;">✅ 已送达</span>
+                </div>
+            </div>
+
+            <div class="order-content">
+                <div class="order-info-grid">
+                    <div class="info-item">
+                        <div class="info-icon">💰</div>
+                        <div class="info-text">
+                            <span class="info-label">订单总价</span>
+                            <span class="info-value price">¥ [[${order.total}]]</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">📦</div>
+                        <div class="info-text">
+                            <span class="info-label">商品数量</span>
+                            <span class="info-value">[[${order.amount}]] 件</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">💳</div>
+                        <div class="info-text">
+                            <span class="info-label">支付方式</span>
+                            <span class="info-value">
+                                <span th:if="${order.paytype == 1}" class="pay-badge">微信支付</span>
+                                <span th:if="${order.paytype == 2}" class="pay-badge">支付宝支付</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">👤</div>
+                        <div class="info-text">
+                            <span class="info-label">收货人</span>
+                            <span class="info-value">[[${order.name}]]</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">📱</div>
+                        <div class="info-text">
+                            <span class="info-label">联系电话</span>
+                            <span class="info-value">[[${order.phone}]]</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">📍</div>
+                        <div class="info-text">
+                            <span class="info-label">收货地址</span>
+                            <span class="info-value">[[${order.address}]]</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item" th:if="${order.riderName != null}">
+                        <div class="info-icon">🛵</div>
+                        <div class="info-text">
+                            <span class="info-label">配送骑手</span>
+                            <span class="info-value">[[${order.riderName}]]</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item" th:if="${order.deliveryTime != null}">
+                        <div class="info-icon">⏱️</div>
+                        <div class="info-text">
+                            <span class="info-label">送达时间</span>
+                            <span class="info-value">[[${order.deliveryTime}]]</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-actions">
+                    <!-- 已付款(2)：显示取消订单按钮 -->
+                    <form th:if="${order.status == 2}" action="/order/cancelOrder" method="get" style="display: inline;">
+                        <input type="hidden" name="id" th:value="${order.id}" />
+                        <input type="hidden" name="currentPage" th:value="${currentPage}" />
+                        <button type="submit" class="action-btn btn-cancel" onclick="return confirm('确定要取消此订单吗？取消后商品将退回购物车。')">
+                            ❌ 取消订单
+                        </button>
+                    </form>
+                    <!-- 已发货(3)：显示配送中文字标签，不显示确认收货按钮 -->
+                    <span th:if="${order.status == 3}" class="action-btn" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); color: white; display: inline-flex; align-items: center; gap: 6px; cursor: default; opacity: 0.85;">
+                        🛵 配送中
+                    </span>
+                    <!-- 已完成(4)：显示已完成标签 -->
+                    <span th:if="${order.status == 4}" class="action-btn" style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; display: inline-flex; align-items: center; gap: 6px; cursor: default; opacity: 0.85;">
+                        ✅ 已完成
+                    </span>
+                    <!-- 所有订单：查看详情按钮 -->
+                    <form action="/order/orderDetail" method="get" style="display: inline;">
+                        <input type="hidden" name="id" th:value="${order.id}" />
+                        <input type="hidden" name="currentPage" th:value="${currentPage}" />
+                        <button type="submit" class="action-btn btn-detail">
+                            👁️ 查看详情
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 评价区域 - 仅已完成订单显示 -->
+                <div th:if="${order.status == 4}" class="order-review-section">
+                    <div class="review-divider"></div>
+                    <!-- 已评价 -->
+                    <div th:if="${order.rating != null}" class="review-display">
+                        <div class="review-stars">
+                            <span th:each="i : ${#numbers.sequence(1, 5)}" th:classappend="${i <= order.rating} ? 'star active' : 'star'" th:text="${i <= order.rating} ? '★' : '☆'"></span>
+                            <span class="review-score" th:text="'(' + ${order.rating} + '分)'"></span>
+                        </div>
+                        <div th:if="${order.review != null and !order.review.isEmpty()}" class="review-text" th:text="${order.review}"></div>
+                        <div th:if="${order.reviewTime != null}" class="review-time" th:text="'评价于 ' + ${order.reviewTime}"></div>
+                    </div>
+                    <!-- 未评价 -->
+                    <div th:unless="${order.rating != null}" class="review-form">
+                        <div class="review-prompt">觉得这次购物体验如何？给个评价吧~</div>
+                        <div class="star-rating" th:data-order-id="${order.id}">
+                            <span class="star-btn" data-value="1">☆</span>
+                            <span class="star-btn" data-value="2">☆</span>
+                            <span class="star-btn" data-value="3">☆</span>
+                            <span class="star-btn" data-value="4">☆</span>
+                            <span class="star-btn" data-value="5">☆</span>
+                        </div>
+                        <div class="review-input-row">
+                            <input type="text" class="review-input" placeholder="写下您的评价（可选）" maxlength="200" />
+                            <button class="action-btn review-submit-btn" th:data-order-id="${order.id}">提交评价</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pagination-bar">
+            <div class="pagination">
+                <a href="javascript:pageHome()">首页</a>
+                <a href="javascript:pagePre()">上一页</a>
+                <span class="current">[[${currentPage + 1}]]</span>
+                <a href="javascript:pageNext()">下一页</a>
+                <a href="javascript:pageEnd()">尾页</a>
+            </div>
+            <div class="pagination-info">
+                共 [[${totalCount}]] 条订单 · 共 [[${pageCount}]] 页
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-custom" id="myModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">📋 订单详情</h4>
+            </div>
+            <div class="modal-body">
+                <div th:if="${#strings.isEmpty(goodsList)}">
+                    <p style="text-align:center; color:#999; padding:40px;">暂无商品信息</p>
+                </div>
+                <div th:each="goods:${goodsList}">
+                    <div class="goods-card">
+                        <img th:src="@{${goods.cover}}" th:alt="${goods.name}" class="goods-image" />
+                        <div class="goods-info">
+                            <div class="goods-name">[[${goods.name}]]</div>
+                            <div class="goods-price">¥ [[${goods.price}]]</div>
+                            <div class="goods-amount">购买数量：[[${goods.amount}]] 件</div>
+                            <div class="goods-desc">[[${goods.intro}]]</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:if="${not #lists.isEmpty(goodsList)}">
+    <script>
+        $(document).ready(function(){
+            $('#myModal').modal('show');
+        });
+    </script>
+</div>
+
+<div th:replace="admin/commons::footbar"></div>
+
+<script type="text/javascript">
+    var currentPage = [[${currentPage}]];
+    var pageCount = [[${pageCount}]];
+    var orderId = "[[${orderId}]]";
+    var receiverName = "[[${receiverName}]]";
+
+    function buildSearchParams() {
+        var params = [];
+        if (orderId && orderId != 'null') {
+            params.push('orderId=' + encodeURIComponent(orderId));
+        }
+        if (receiverName && receiverName != 'null') {
+            params.push('receiverName=' + encodeURIComponent(receiverName));
+        }
+        return params.length > 0 ? '&' + params.join('&') : '';
+    }
+
+    function pageHome(){
+        if (currentPage == 0){
+            new $.zui.Messager('已经是首页了！', {
+                icon: 'bell-alt',
+                type: 'warning',
+                placement: 'center'
+            }).show();
+        } else {
+            location.href = '/order/orderList?currentPage=0' + buildSearchParams();
+        }
+    }
+
+    function pagePre(){
+        if (currentPage == 0){
+            new $.zui.Messager('已经是第一页！', {
+                placement: 'center',
+                icon: 'bell',
+                type: 'warning'
+            }).show();
+        } else {
+            location.href = '/order/orderList?currentPage=' + (currentPage - 1) + buildSearchParams();
+        }
+    }
+
+    function pageNext(){
+        if (parseInt(currentPage) + 1 == pageCount){
+            new $.zui.Messager('已经是最后一页！', {
+                placement:'center',
+                icon: 'bell',
+                type: 'warning'
+            }).show();
+        } else {
+            location.href = '/order/orderList?currentPage=' + (parseInt(currentPage) + 1) + buildSearchParams();
+        }
+    }
+
+    function pageEnd(){
+        if (parseInt(currentPage) + 1 == pageCount){
+            new $.zui.Messager('已经是最后一页！', {
+                placement:'center',
+                icon: 'bell',
+                type: 'warning'
+            }).show();
+        } else {
+            location.href = '/order/orderList?currentPage=' + (pageCount - 1) + buildSearchParams();
+        }
+    }
+
+    // ===== 星星评分交互 =====
+    $(document).on('mouseenter', '.star-btn', function() {
+        var val = parseInt($(this).data('value'));
+        $(this).parent().find('.star-btn').each(function() {
+            var v = parseInt($(this).data('value'));
+            if (v <= val) {
+                $(this).text('★').addClass('active');
+            } else {
+                $(this).text('☆').removeClass('active');
+            }
+        });
+    });
+
+    $(document).on('mouseleave', '.star-rating', function() {
+        var selected = $(this).data('selected') || 0;
+        $(this).find('.star-btn').each(function() {
+            var v = parseInt($(this).data('value'));
+            if (v <= selected) {
+                $(this).text('★').addClass('active');
+            } else {
+                $(this).text('☆').removeClass('active');
+            }
+        });
+    });
+
+    $(document).on('click', '.star-btn', function() {
+        var val = parseInt($(this).data('value'));
+        var container = $(this).parent();
+        container.data('selected', val);
+        container.find('.star-btn').each(function() {
+            var v = parseInt($(this).data('value'));
+            if (v <= val) {
+                $(this).text('★').addClass('active');
+            } else {
+                $(this).text('☆').removeClass('active');
+            }
+        });
+    });
+
+    // ===== 提交评价 =====
+    $(document).on('click', '.review-submit-btn', function() {
+        var btn = $(this);
+        var orderId = btn.data('order-id');
+        var container = btn.closest('.review-form');
+        var starRating = container.find('.star-rating');
+        var rating = starRating.data('selected') || 0;
+        var reviewText = container.find('.review-input').val().trim();
+
+        if (rating === 0) {
+            new $.zui.Messager('请先选择评分', {type: 'warning', placement: 'center'}).show();
+            return;
+        }
+
+        btn.text('提交中...').prop('disabled', true);
+
+        $.ajax({
+            url: '/order/submitReview',
+            type: 'POST',
+            data: {
+                orderId: orderId,
+                rating: rating,
+                review: reviewText
+            },
+            success: function(res) {
+                if (res.success) {
+                    new $.zui.Messager('评价成功！', {type: 'success', placement: 'center', time: 2000}).show();
+                    // 刷新当前页面以显示评价
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    new $.zui.Messager(res.message || '评价提交失败', {type: 'danger', placement: 'center'}).show();
+                    btn.text('提交评价').prop('disabled', false);
+                }
+            },
+            error: function() {
+                new $.zui.Messager('网络错误，请重试', {type: 'danger', placement: 'center'}).show();
+                btn.text('提交评价').prop('disabled', false);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

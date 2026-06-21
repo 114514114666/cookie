@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>首页</title>
+    <style>
+        /* ===== 首页样式 ===== */
+        .home-page {
+            padding: 0 16px 20px;
+        }
+
+        /* ===== 在线状态开关 ===== */
+        .online-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            margin: 12px 0 0;
+            background: var(--card-bg, #fff);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .online-bar .online-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .online-bar .online-label .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #d1d5db;
+            transition: background 0.3s;
+        }
+        .online-bar .online-label .status-dot.active {
+            background: #10b981;
+            box-shadow: 0 0 6px rgba(16,185,129,0.5);
+        }
+        .online-toggle {
+            width: 48px;
+            height: 26px;
+            border-radius: 13px;
+            background: #d1d5db;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+            border: none;
+            outline: none;
+            padding: 0;
+        }
+        .online-toggle.active { background: #10b981; }
+        .online-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+        .online-toggle.active::after { transform: translateX(22px); }
+
+        /* ===== 数据概览行 ===== */
+        .stats-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .stats-row .stat-card {
+            flex: 1;
+            background: var(--card-bg, #fff);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .stats-row .stat-card .stat-num {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .stats-row .stat-card .stat-num.orange { color: #f59e0b; }
+        .stats-row .stat-card .stat-num.blue { color: #3b82f6; }
+        .stats-row .stat-card .stat-num.green { color: #10b981; }
+        .stats-row .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary, #6b7280);
+            margin-top: 2px;
+        }
+
+        /* ===== 待接单区域标题 ===== */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 18px 0 10px;
+        }
+        .section-header .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .section-header .section-more {
+            font-size: 13px;
+            color: var(--text-secondary, #6b7280);
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 4px 8px;
+        }
+        .section-header .section-more:active { opacity: 0.6; }
+
+        /* ===== 待接单卡片 ===== */
+        .pending-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .pending-card {
+            background: var(--card-bg, #fff);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border-left: 4px solid #f59e0b;
+            position: relative;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .pending-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+        }
+        .pending-card .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        .pending-card .card-top .order-no {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary, #1f2937);
+        }
+        .pending-card .card-top .order-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: #10b981;
+        }
+        .pending-card .card-info {
+            font-size: 13px;
+            color: var(--text-secondary, #6b7280);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        .pending-card .card-info span {
+            display: block;
+        }
+        .pending-card .card-info .info-label {
+            color: var(--text-light, #9ca3af);
+            display: inline;
+        }
+        .pending-card .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #f3f4f6;
+        }
+        .pending-card .card-footer .delivery-fee {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary, #1f2937);
+        }
+        .pending-card .card-footer .delivery-fee .fee-amount {
+            color: #f59e0b;
+        }
+        .pending-card .card-footer .accept-btn {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #fff;
+            border: none;
+            padding: 8px 28px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+        .pending-card .card-footer .accept-btn:active {
+            opacity: 0.85;
+            transform: scale(0.96);
+        }
+        .pending-card .card-footer .accept-btn.loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .pending-card .card-footer .accept-btn:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        /* ===== 配送中提示 ===== */
+        .delivering-notice {
+            background: #fef3c7;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #92400e;
+            cursor: pointer;
+        }
+        .delivering-notice:active { opacity: 0.8; }
+        .delivering-notice .notice-icon { font-size: 18px; }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            color: var(--text-light, #9ca3af);
+        }
+        .empty-state .empty-icon { font-size: 48px; margin-bottom: 10px; opacity: 0.5; }
+        .empty-state .empty-text { font-size: 14px; }
+    </style>
+</head>
+<body>
+<div class="home-page">
+    <!-- 在线状态 -->
+    <div class="online-bar">
+        <div class="online-label">
+            <span class="status-dot" id="statusDot" th:classappend="${riderOnline} ? 'active' : ''"></span>
+            <span th:text="${riderOnline} ? '在线接单中' : '已离线'">在线接单中</span>
+        </div>
+        <button class="online-toggle" id="onlineToggle" th:classappend="${riderOnline} ? 'active' : ''"></button>
+    </div>
+
+    <!-- 数据概览 -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-num orange" th:text="${pendingCount}">0</div>
+            <div class="stat-label">待接单</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num blue" th:text="${deliveringCount}">0</div>
+            <div class="stat-label">配送中</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num green">¥<span th:text="${todayIncome}">0.00</span></div>
+            <div class="stat-label">今日收入</div>
+        </div>
+    </div>
+
+    <!-- 配送中提示 -->
+    <div class="delivering-notice" th:if="${deliveringCount > 0}" onclick="switchToTab(1)">
+        <span class="notice-icon">🛵</span>
+        <span>您有 <strong th:text="${deliveringCount}">0</strong> 单配送中，点击查看</span>
+    </div>
+
+    <!-- 待接单列表 -->
+    <div class="section-header">
+        <div class="section-title">📋 待接订单</div>
+        <button class="section-more" onclick="switchToTab(0)" th:if="${pendingCount > 3}">查看全部</button>
+    </div>
+
+    <div class="pending-list" th:if="${pendingList != null and !pendingList.isEmpty()}">
+        <div class="pending-card" th:each="d : ${pendingList}">
+            <!-- 顶部：订单号+金额 -->
+            <div class="card-top">
+                <span class="order-no">订单号：<span th:text="${d.orderId}">No</span></span>
+                <span class="order-amount">¥<span th:text="${d.total}">0.00</span></span>
+            </div>
+            <!-- 信息 -->
+            <div class="card-info">
+                <span><span class="info-label">收货人：</span><span th:text="${d.userName}">姓名</span>　<span th:text="${d.phone}">电话</span></span>
+                <span><span class="info-label">配送地址：</span><span th:text="${d.address}">地址</span></span>
+                <span><span class="info-label">商品信息：</span><span th:text="${d.goodsSummary}">商品</span></span>
+            </div>
+            <!-- 底部 -->
+            <div class="card-footer">
+                <div class="delivery-fee">配送费：<span class="fee-amount">¥<span th:text="${d.riderIncome != null} ? d.riderIncome : '0.00'"></span></span></div>
+                <!-- 使用deliveryId判断是否有配送记录，有则传deliveryId，无则传orderId让controller处理 -->
+                <button class="accept-btn" th:id="'accept-' + ${d.orderId}" th:attr="data-order-id=${d.orderId}">接单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="empty-state" th:if="${pendingList == null or pendingList.isEmpty()}">
+        <div class="empty-icon">🛵</div>
+        <div class="empty-text">暂无待接订单</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ===== 在线状态切换 =====
+        var toggle = document.getElementById('onlineToggle');
+        var dot = document.getElementById('statusDot');
+        if (toggle) {
+            toggle.addEventListener('click', function() {
+                var isActive = toggle.classList.contains('active');
+                var newStatus = !isActive;
+
+                // 乐观更新UI
+                toggle.classList.toggle('active', newStatus);
+                dot.classList.toggle('active', newStatus);
+                var label = toggle.parentElement.querySelector('.online-label span:last-child');
+                if (label) label.textContent = newStatus ? '在线接单中' : '已离线';
+
+                $.ajax({
+                    url: '/rider/toggleOnline',
+                    type: 'POST',
+                    data: { online: newStatus ? 1 : 0 },
+                    success: function(res) {
+                        if (res && !res.success) {
+                            // 失败则回滚
+                            toggle.classList.toggle('active', !newStatus);
+                            dot.classList.toggle('active', !newStatus);
+                            if (label) label.textContent = !newStatus ? '在线接单中' : '已离线';
+                            new $.zui.Messager(res.msg || '操作失败', {
+                                icon: 'bell-alt', type: 'warning', placement: 'center'
+                            }).show();
+                        }
+                    },
+                    error: function() {
+                        // 网络错误回滚
+                        toggle.classList.toggle('active', !newStatus);
+                        dot.classList.toggle('active', !newStatus);
+                        if (label) label.textContent = !newStatus ? '在线接单中' : '已离线';
+                    }
+                });
+            });
+        }
+
+        // ===== 接单操作（事件委托） =====
+        $(document).on('click', '.accept-btn', function() {
+            var btn = this;
+            var orderId = btn.getAttribute('data-order-id');
+            if (!orderId || btn.disabled) return;
+
+            // 确认弹窗
+            if (!confirm('确认接取此配送单吗？')) return;
+
+            btn.disabled = true;
+            btn.textContent = '接单中...';
+
+            $.ajax({
+                url: '/rider/order/accept',
+                type: 'POST',
+                data: { orderId: orderId },
+                success: function(res) {
+                    new $.zui.Messager('接单成功！', {
+                        icon: 'bell-alt', type: 'success', placement: 'center'
+                    }).show();
+                    setTimeout(function() {
+                        var parentDoc = window.parent || window;
+                        var contentEl = parentDoc.getElementById('riderContent');
+                        if (contentEl) {
+                            contentEl.innerHTML = '<div class="content-loading"><div class="loading-spinner"></div><span>加载中...</span></div>';
+                        }
+                        if (parentDoc.loadContent) {
+                            parentDoc.loadContent('/rider/home/fragment');
+                        } else {
+                            window.location.href = '/rider/home/fragment';
+                        }
+                    }, 800);
+                },
+                error: function(xhr) {
+                    var msg = '接单失败，请重试';
+                    try {
+                        var resp = JSON.parse(xhr.responseText);
+                        if (resp.message) msg = resp.message;
+                    } catch(e) {}
+                    new $.zui.Messager(msg, {
+                        icon: 'bell-alt', type: 'warning', placement: 'center'
+                    }).show();
+                    btn.disabled = false;
+                    btn.textContent = '接单';
+                }
+            });
+        });
+
+        // ===== 切换到配送列表Tab =====
+        window.switchToTab = function(status) {
+            // 切换到配送页面查看
+            var tabs = document.querySelectorAll('.tab-btn');
+            var tabBtns = document.querySelectorAll('.tab-item');
+            // 暂时通过跳转到配送列表实现
+            var parentDoc = window.parent || window;
+            var tabItems = parentDoc.querySelectorAll('.tab-item');
+            tabItems.forEach(function(t) { t.classList.remove('active'); });
+            // 点击"配送中" - 使用配送列表URL
+            var url = '/rider/delivery/list/fragment?status=' + status;
+            var contentEl = parentDoc.getElementById('riderContent');
+            if (contentEl && parentDoc.loadContent) {
+                parentDoc.loadContent(url);
+            }
+        };
+    })();
+</script>
+</body>
+</html>

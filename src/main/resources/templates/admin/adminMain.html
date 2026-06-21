@@ -1,0 +1,3128 @@
+<!DOCTYPE html>
+<html lang="[[${session.language ?: 'zh'}]]" xmlns:th="http://www.thymeleaf.org" th:lang="${session.language ?: 'zh'}">
+<head>
+    <meta charset="UTF-8">
+    <title>蛋糕系统 - 管理员后台</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link type="text/css" rel="stylesheet" th:href="@{/css/zui.min.css}">
+    <script type="text/javascript" th:src="@{/js/jquery-3.0.0.js}"></script>
+    <script type="text/javascript" th:src="@{/js/zui.min.js}"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        /* ===== CSS Variables for Theming ===== */
+        :root {
+            /* Light Theme Variables */
+            --bg-body: #f5f7fa;
+            --bg-sidebar: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%);
+            --bg-sidebar-header: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            --bg-submenu: rgba(0,0,0,0.2);
+            --bg-topbar: #ffffff;
+            --bg-content: #f5f7fa;
+            
+            --text-sidebar: #bdc3c7;
+            --text-sidebar-hover: #fff;
+            --text-sidebar-active: #fff;
+            --text-submenu: #95a5a6;
+            --text-topbar-title: #2c3e50;
+            --text-username: #7f8c8d;
+            
+            --accent-color: #3498db;
+            --accent-hover: #2980b9;
+            --danger-color: #e74c3c;
+            --success-color: #27ae60;
+            
+            --border-color: rgba(255,255,255,0.1);
+            --shadow-topbar: 0 2px 10px rgba(0,0,0,0.06);
+            --shadow-sidebar: 2px 0 10px rgba(0,0,0,0.15);
+        }
+
+        /* Dark Theme Variables */
+        body.dark-mode {
+            --bg-body: #1a1a2e;
+            --bg-sidebar: linear-gradient(180deg, #16213e 0%, #0f0f1a 100%);
+            --bg-sidebar-header: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-submenu: rgba(255,255,255,0.05);
+            --bg-topbar: #16213e;
+            --bg-content: #1a1a2e;
+            
+            --text-sidebar: #a0aec0;
+            --text-sidebar-hover: #fff;
+            --text-sidebar-active: #fff;
+            --text-submenu: #718096;
+            --text-topbar-title: #fff;
+            --text-username: #a0aec0;
+            
+            --accent-color: #667eea;
+            --accent-hover: #764ba2;
+            --danger-color: #fc8181;
+            --success-color: #68d391;
+            
+            --border-color: rgba(255,255,255,0.08);
+            --shadow-topbar: 0 2px 10px rgba(0,0,0,0.3);
+            --shadow-sidebar: 2px 0 15px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;
+            background-color: var(--bg-body);
+            min-height: 100vh;
+            display: flex;
+            transition: background-color 0.3s ease;
+        }
+
+        /* ===== 侧边栏样式 ===== */
+        .sidebar {
+            width: 220px;
+            background: var(--bg-sidebar);
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sidebar);
+            transition: box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            background: var(--bg-sidebar-header);
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+            color: #fff;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.85;
+            margin-top: 6px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .menu {
+            padding: 10px 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+            position: relative;
+            color: var(--text-sidebar);
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.08);
+            border-left-color: var(--accent-color);
+            color: var(--text-sidebar-hover);
+        }
+
+        .menu-item.active {
+            background: rgba(102, 126, 234, 0.15);
+            border-left-color: var(--accent-color);
+            color: var(--text-sidebar-active);
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .expand-icon {
+            position: absolute;
+            right: 15px;
+            transition: transform 0.25s ease;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .expand-icon.open {
+            transform: rotate(90deg);
+            color: var(--accent-color);
+        }
+
+        .submenu {
+            background: var(--bg-submenu);
+            display: none;
+            overflow: hidden;
+        }
+
+        .submenu-item {
+            padding: 11px 20px 11px 55px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-submenu);
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .submenu-item::before {
+            content: '•';
+            position: absolute;
+            left: 40px;
+            color: #7f8c8d;
+            font-size: 8px;
+        }
+
+        .submenu-item:hover {
+            background: rgba(255,255,255,0.06);
+            color: var(--text-sidebar-hover);
+            padding-left: 58px;
+        }
+
+        .submenu-item.active {
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .submenu-item.active::before {
+            color: var(--accent-color);
+        }
+
+        /* ===== 主内容区域 ===== */
+        .main-content {
+            flex: 1;
+            margin-left: 220px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: var(--bg-content);
+            transition: background-color 0.3s ease;
+        }
+
+        .top-bar {
+            background: var(--bg-topbar);
+            padding: 16px 25px;
+            box-shadow: var(--shadow-topbar);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .top-bar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-topbar-title);
+            transition: color 0.3s ease;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .username {
+            margin-right: 20px;
+            color: var(--text-username);
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .btn-logout {
+            padding: 7px 18px;
+            background: var(--danger-color);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-logout:hover {
+            background: darken(var(--danger-color), 15%);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(240, 80, 80, 0.3);
+        }
+
+        .content-wrapper {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .content-loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            color: var(--text-submenu);
+            font-size: 16px;
+            transition: color 0.3s ease;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== 消息提示样式 ===== */
+        .success-msg, .error-msg {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            border-radius: 6px;
+            z-index: 9999;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            font-size: 14px;
+            min-width: 220px;
+            text-align: center;
+        }
+
+        .success-msg {
+            background: var(--success-color);
+            color: #fff;
+        }
+
+        .error-msg {
+            background: var(--danger-color);
+            color: #fff;
+        }
+    </style>
+    
+    <!-- ===== AI 在线客服样式 ===== -->
+    <style>
+        /* 侧边栏AI客服助手按钮 */
+        .ai-assistant {
+            position: relative;
+            margin: 0 12px;
+            padding: 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(102,126,234,0.2) 0%, rgba(118,75,162,0.2) 100%);
+            border: 1px solid rgba(102,126,234,0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            animation: aiAssistantPulse 3s ease-in-out infinite;
+            margin-top: auto;
+            margin-bottom: 12px;
+        }
+        .ai-assistant:hover {
+            background: linear-gradient(135deg, rgba(102,126,234,0.35) 0%, rgba(118,75,162,0.35) 100%);
+            border-color: rgba(102,126,234,0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(102,126,234,0.3);
+        }
+        @keyframes aiAssistantPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(102,126,234,0.2); }
+            50% { box-shadow: 0 0 0 8px rgba(102,126,234,0); }
+        }
+        .ai-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            animation: aiAvatarBounce 2s ease-in-out infinite;
+            box-shadow: 0 2px 12px rgba(102,126,234,0.4);
+        }
+        @keyframes aiAvatarBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .ai-assistant-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .ai-assistant-name {
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .ai-assistant-status {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: #34d399;
+        }
+        .ai-assistant-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #34d399;
+            animation: aiStatusBlink 1.5s ease-in-out infinite;
+        }
+        @keyframes aiStatusBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        /* 聊天对话框 */
+        .ai-chat-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 9998;
+            backdrop-filter: blur(2px);
+            animation: aiOverlayFadeIn 0.3s ease;
+        }
+        @keyframes aiOverlayFadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+        .ai-chat-dialog {
+            display: none;
+            position: fixed;
+            bottom: 50%;
+            right: 50%;
+            transform: translate(50%, 50%);
+            width: 420px;
+            height: 600px;
+            background: rgba(15,23,42,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(102,126,234,0.3);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: aiChatSlideIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes aiChatSlideIn {
+            from { opacity: 0; transform: translate(50%, 50%) scale(0.9); }
+            to { opacity: 1; transform: translate(50%, 50%) scale(1); }
+        }
+        .ai-chat-dialog.open {
+            display: flex;
+        }
+        
+        /* 头部 */
+        .ai-chat-header {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%);
+            border-bottom: 1px solid rgba(102,126,234,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .ai-chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .ai-chat-header-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 2px 12px rgba(102,126,234,0.3);
+        }
+        .ai-chat-header-name {
+            color: #e2e8f0;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .ai-chat-header-status {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+        .ai-chat-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .ai-chat-close:hover {
+            background: rgba(239,68,68,0.2);
+            color: #ef4444;
+        }
+        
+        /* 消息区域 */
+        .ai-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+        .ai-chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .ai-chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .ai-chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(102,126,234,0.3);
+            border-radius: 2px;
+        }
+        
+        /* 消息气泡 */
+        .ai-message {
+            display: flex;
+            gap: 10px;
+            max-width: 85%;
+            animation: aiMsgFadeIn 0.3s ease;
+        }
+        @keyframes aiMsgFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ai-message.ai-message-user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .ai-message-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .ai-message-system .ai-message-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+        .ai-message-user .ai-message-avatar {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+        }
+        .ai-message-content {
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.6;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+        .ai-message-system .ai-message-content {
+            background: rgba(102,126,234,0.12);
+            border: 1px solid rgba(102,126,234,0.15);
+            color: #e2e8f0;
+            border-bottom-left-radius: 4px;
+        }
+        .ai-message-user .ai-message-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        
+        /* 打字中指示器 */
+        .ai-message-typing .ai-message-content {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 14px 18px;
+        }
+        .ai-typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: aiTypingBounce 1.4s ease-in-out infinite;
+        }
+        .ai-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .ai-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes aiTypingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+        
+        /* 输入区域 */
+        .ai-chat-input-area {
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-shrink: 0;
+            background: rgba(0,0,0,0.2);
+        }
+        .ai-chat-input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.06);
+            color: #e2e8f0;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .ai-chat-input::placeholder {
+            color: #64748b;
+        }
+        .ai-chat-input:focus {
+            border-color: rgba(102,126,234,0.5);
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        .ai-chat-send {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+        .ai-chat-send:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(102,126,234,0.4);
+        }
+        .ai-chat-send:active {
+            transform: translateY(0);
+        }
+        .ai-chat-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* 暗色模式下的侧边栏助手适配 */
+        body.dark-mode .ai-assistant {
+            background: linear-gradient(135deg, rgba(102,126,234,0.25) 0%, rgba(118,75,162,0.25) 100%);
+            border-color: rgba(102,126,234,0.4);
+        }
+        body.dark-mode .ai-assistant:hover {
+            background: linear-gradient(135deg, rgba(102,126,234,0.4) 0%, rgba(118,75,162,0.4) 100%);
+        }
+        
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .ai-chat-dialog {
+                width: 100%;
+                height: 100%;
+                border-radius: 0;
+                bottom: 0;
+                right: 0;
+                transform: none;
+            }
+            .ai-chat-dialog.open {
+                transform: none;
+            }
+            @keyframes aiChatSlideIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body th:classappend="${session.darkMode == true ? 'dark-mode' : ''}">
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>🍰 <span th:if="${session.language == 'en'}">Cake System</span><span th:unless="${session.language == 'en'}">蛋糕系统</span></h1>
+            <p th:if="${session.language == 'en'}">Admin Panel</p>
+            <p th:unless="${session.language == 'en'}">管理员后台</p>
+        </div>
+        
+        <div class="menu">
+            <!-- 数据统计 -->
+            <div class="menu-item active" id="statisticsMenu">
+                <i>📊</i> <span th:if="${session.language == 'en'}">Statistics</span><span th:unless="${session.language == 'en'}">数据统计</span>
+                <span class="expand-icon open">›</span>
+            </div>
+            <div class="submenu" id="statisticsSubmenu" style="display:block;">
+                <div class="submenu-item active" data-url="/admin/statistics">
+                    <span th:if="${session.language == 'en'}">Overview</span><span th:unless="${session.language == 'en'}">数据总览</span>
+                </div>
+                <div class="submenu-item" data-url="/admin/stock/warning">
+                    <span th:if="${session.language == 'en'}">Stock Alert</span><span th:unless="${session.language == 'en'}">库存预警</span>
+                </div>
+            </div>
+            
+            <!-- 用户管理 -->
+            <div class="menu-item" id="userMenu">
+                <i>👥</i> <span th:if="${session.language == 'en'}">Users</span><span th:unless="${session.language == 'en'}">用户管理</span>
+                <span class="expand-icon">›</span>
+            </div>
+            <div class="submenu" id="userSubmenu">
+                <div class="submenu-item" data-url="/admin/user/list">
+                    <span th:if="${session.language == 'en'}">User List</span><span th:unless="${session.language == 'en'}">用户列表</span>
+                </div>
+                <div class="submenu-item" data-url="/admin/user/audit">
+                    <span th:if="${session.language == 'en'}">User Audit</span><span th:unless="${session.language == 'en'}">用户审核</span>
+                </div>
+            </div>
+            
+            <!-- 商品管理 -->
+            <div class="menu-item" id="goodsMenu">
+                <i>🎂</i> <span th:if="${session.language == 'en'}">Products</span><span th:unless="${session.language == 'en'}">商品管理</span>
+                <span class="expand-icon">›</span>
+            </div>
+            <div class="submenu" id="goodsSubmenu">
+                <div class="submenu-item" data-url="/admin/goods/list">
+                    <span th:if="${session.language == 'en'}">Product List</span><span th:unless="${session.language == 'en'}">商品列表</span>
+                </div>
+                <div class="submenu-item" data-url="/admin/goods/add">
+                    <span th:if="${session.language == 'en'}">Add Product</span><span th:unless="${session.language == 'en'}">新增商品</span>
+                </div>
+            </div>
+            
+            <!-- 订单管理 -->
+            <div class="menu-item" id="orderMenu">
+                <i>📦</i> <span th:if="${session.language == 'en'}">Orders</span><span th:unless="${session.language == 'en'}">订单管理</span>
+                <span class="expand-icon">›</span>
+            </div>
+            <div class="submenu" id="orderSubmenu">
+                <div class="submenu-item" data-url="/admin/order/list">
+                    <span th:if="${session.language == 'en'}">Order List</span><span th:unless="${session.language == 'en'}">订单列表</span>
+                </div>
+            </div>
+            
+            <!-- 分类管理 -->
+            <div class="menu-item" id="typeMenu">
+                <i>📁</i> <span th:if="${session.language == 'en'}">Categories</span><span th:unless="${session.language == 'en'}">分类管理</span>
+                <span class="expand-icon">›</span>
+            </div>
+            <div class="submenu" id="typeSubmenu">
+                <div class="submenu-item" data-url="/admin/type/list">
+                    <span th:if="${session.language == 'en'}">Category List</span><span th:unless="${session.language == 'en'}">分类列表</span>
+                </div>
+            </div>
+            
+            <!-- 骑手管理 -->
+            <div class="menu-item" id="riderMenu">
+                <i>🛵</i> <span th:if="${session.language == 'en'}">Rider</span><span th:unless="${session.language == 'en'}">骑手管理</span>
+                <span class="expand-icon">›</span>
+            </div>
+            <div class="submenu" id="riderSubmenu">
+                <div class="submenu-item" data-url="/admin/rider/list">
+                    <span th:if="${session.language == 'en'}">Rider List</span><span th:unless="${session.language == 'en'}">骑手列表</span>
+                </div>
+                <div class="submenu-item" data-url="/admin/rider/add">
+                    <span th:if="${session.language == 'en'}">Add Rider</span><span th:unless="${session.language == 'en'}">新增骑手</span>
+                </div>
+                <div class="submenu-item" data-url="/admin/delivery/assign">
+                    <span th:if="${session.language == 'en'}">Assign Delivery</span><span th:unless="${session.language == 'en'}">分配配送</span>
+                </div>
+            </div>
+            
+            <!-- 系统管理 -->
+            <div class="menu-item" id="systemMenu">
+                <i>⚙️</i> <span th:if="${session.language == 'en'}">System</span><span th:unless="${session.language == 'en'}">系统管理</span>
+                <span class="expand-icon">›</span>
+            </div>
+            <div class="submenu" id="systemSubmenu">
+                <div class="submenu-item" data-url="/admin/admin/settings">
+                    <span th:if="${session.language == 'en'}">Settings</span><span th:unless="${session.language == 'en'}">管理员设置</span>
+                </div>
+                <div class="submenu-item" data-url="/admin/log/list">
+                    <span th:if="${session.language == 'en'}">Logs</span><span th:unless="${session.language == 'en'}">操作日志</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI 客服助手 - 侧边栏卡通人物 -->
+        <div class="ai-assistant" id="aiAssistant">
+            <div class="ai-avatar">🧁</div>
+            <div class="ai-assistant-info">
+                <span class="ai-assistant-name">AI 客服</span>
+                <span class="ai-assistant-status">小甜心在线</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主内容区域 -->
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="top-bar-title" id="pageTitle">
+                <span th:if="${session.language == 'en'}">Statistics</span>
+                <span th:unless="${session.language == 'en'}">数据统计</span>
+            </div>
+            <div class="top-bar-right">
+                <span class="username">
+                    <span th:if="${session.language == 'en'}">Admin:</span>
+                    <span th:unless="${session.language == 'en'}">管理员：</span>
+                    [[${session.user.username}]]
+                </span>
+                <a href="/user/loginout">
+                    <button class="btn-logout">
+                        <span th:if="${session.language == 'en'}">Logout</span>
+                        <span th:unless="${session.language == 'en'}">退出登录</span>
+                    </button>
+                </a>
+            </div>
+        </div>
+        
+        <div class="content-wrapper" id="contentWrapper">
+            <div class="content-loading">
+                <div class="loading-spinner"></div>
+                <span th:if="${session.language == 'en'}">Loading...</span>
+                <span th:unless="${session.language == 'en'}">加载中...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品详情弹窗 -->
+    <div class="modal fade modal-custom" id="goodsDetailModal" tabindex="-1" role="dialog" aria-labelledby="goodsDetailModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="goodsDetailModalLabel">📦 商品详情</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="goods-detail-card">
+                        <div class="goods-detail-image" id="detailGoodsImage">🍰</div>
+                        <div class="goods-detail-info">
+                            <div class="goods-detail-name" id="detailGoodsName"></div>
+                            <div class="goods-detail-price" id="detailGoodsPrice"></div>
+                            <div class="goods-detail-meta">
+                                <div class="meta-item">
+                                    <div class="meta-icon">📦</div>
+                                    <div>
+                                        <div class="meta-label">库存</div>
+                                        <div class="meta-value" id="detailGoodsStock"></div>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-icon">🏷️</div>
+                                    <div>
+                                        <div class="meta-label">类别</div>
+                                        <div class="meta-value" id="detailGoodsType"></div>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-icon">🆔</div>
+                                    <div>
+                                        <div class="meta-label">商品ID</div>
+                                        <div class="meta-value" id="detailGoodsId"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="goods-detail-desc" id="detailGoodsDesc"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 编辑商品弹窗 -->
+    <div class="modal fade" id="goodsEditModal" tabindex="-1" role="dialog" aria-labelledby="goodsEditModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="goodsEditModalLabel">编辑商品</h4>
+                </div>
+                <div class="modal-body">
+                    <form id="editGoodsForm" enctype="multipart/form-data">
+                        <input type="hidden" name="id" id="editGoodsId">
+                        <input type="hidden" name="existingCover" id="editExistingCover">
+                        <input type="hidden" name="existingImage1" id="editExistingImage1">
+                        <input type="hidden" name="existingImage2" id="editExistingImage2">
+                        <div class="form-group">
+                            <label>商品名称</label>
+                            <input type="text" class="form-control" name="name" id="editGoodsName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>价格</label>
+                            <input type="text" class="form-control" name="price" id="editGoodsPrice" required>
+                        </div>
+                        <div class="form-group">
+                            <label>库存</label>
+                            <input type="number" class="form-control" name="stock" id="editGoodsStock" required>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea class="form-control" name="intro" id="editGoodsDesc" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>类别</label>
+                            <select class="form-control" name="type_id" id="editGoodsType"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>当前封面图片</label>
+                            <div><img id="editCoverPreview" src="" alt="封面图片" style="max-width:150px; max-height:150px; display:none;"></div>
+                            <label style="margin-top:5px;">更换封面图片</label>
+                            <input type="file" class="form-control" name="cover" accept="image/*" onchange="previewImage(this, 'editCoverPreview')">
+                        </div>
+                        <div class="form-group">
+                            <label>当前图片1</label>
+                            <div><img id="editImage1Preview" src="" alt="图片1" style="max-width:150px; max-height:150px; display:none;"></div>
+                            <label style="margin-top:5px;">更换图片1</label>
+                            <input type="file" class="form-control" name="image1" accept="image/*" onchange="previewImage(this, 'editImage1Preview')">
+                        </div>
+                        <div class="form-group">
+                            <label>当前图片2</label>
+                            <div><img id="editImage2Preview" src="" alt="图片2" style="max-width:150px; max-height:150px; display:none;"></div>
+                            <label style="margin-top:5px;">更换图片2</label>
+                            <input type="file" class="form-control" name="image2" accept="image/*" onchange="previewImage(this, 'editImage2Preview')">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmEditBtn">确认修改</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 删除商品弹窗 -->
+    <div class="modal fade" id="goodsDeleteModal" tabindex="-1" role="dialog" aria-labelledby="goodsDeleteModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="goodsDeleteModalLabel">删除确认</h4>
+                </div>
+                <div class="modal-body">
+                    <p>确定要删除该商品吗？</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">确认删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户审核弹窗 -->
+    <div class="modal fade" id="auditModal" tabindex="-1" role="dialog" aria-labelledby="auditModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="auditModalLabel">用户审核确认</h4>
+                </div>
+                <div class="modal-body">
+                    <p>确定要审核通过该用户吗？</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmAuditBtn">确认审核</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户修改弹窗 -->
+    <div class="modal fade" id="userEditModal" tabindex="-1" role="dialog" aria-labelledby="userEditModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="userEditModalLabel">修改用户信息</h4>
+                </div>
+                <div class="modal-body">
+                    <form id="editUserForm">
+                        <input type="hidden" name="id" id="editUserId">
+                        <input type="hidden" name="page" id="editUserPage">
+                        <div class="form-group">
+                            <label>用户名</label>
+                            <input type="text" class="form-control" name="username" id="editUserUsername" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>邮箱</label>
+                            <input type="email" class="form-control" name="email" id="editUserEmail">
+                        </div>
+                        <div class="form-group">
+                            <label>姓名</label>
+                            <input type="text" class="form-control" name="name" id="editUserName">
+                        </div>
+                        <div class="form-group">
+                            <label>电话</label>
+                            <input type="text" class="form-control" name="phone" id="editUserPhone">
+                        </div>
+                        <div class="form-group">
+                            <label>地址</label>
+                            <textarea class="form-control" name="address" id="editUserAddress" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmUserEditBtn">确认修改</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户权限管理弹窗 -->
+    <div class="modal fade" id="permissionModal" tabindex="-1" role="dialog" aria-labelledby="permissionModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="permissionModalLabel">权限管理</h4>
+                </div>
+                <div class="modal-body">
+                    <p>请选择用户权限：</p>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="permission" value="1" checked> 管理员
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="permission" value="0"> 普通用户
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmPermissionBtn">确认修改</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 订单详情弹窗 -->
+    <div class="modal fade modal-custom" id="orderDetailModal" tabindex="-1" role="dialog" aria-labelledby="orderDetailModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="orderDetailModalLabel">📋 订单详情</h4>
+                </div>
+                <div class="modal-body" id="orderDetailBody">
+                    <!-- 动态加载订单详情内容 -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 库存预警弹窗 -->
+    <div class="modal fade" id="stockAlertModal" tabindex="-1" role="dialog" aria-labelledby="stockAlertModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); border-bottom: none; padding: 20px 24px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff; opacity: 0.8;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="stockAlertModalLabel" style="color: #fff; font-weight: 700;">
+                        &#9888;&#65039; 
+                        <span th:if="${session.language == 'en'}">Stock Alert</span>
+                        <span th:unless="${session.language == 'en'}">库存预警提示</span>
+                    </h4>
+                </div>
+                <div class="modal-body" style="padding: 24px; max-height: 450px; overflow-y: auto;">
+                    <div id="stockAlertContent" style="text-align: center; padding: 20px;">
+                        <span th:if="${session.language == 'en'}">Loading...</span>
+                        <span th:unless="${session.language == 'en'}">加载中...</span>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #eee; padding: 16px 24px;">
+                    <button type="button" class="btn btn-warning" id="gotoStockWarningBtn" style="padding: 8px 20px; border-radius: 8px;">
+                        &#9888; 
+                        <span th:if="${session.language == 'en'}">Go to Stock Alert</span>
+                        <span th:unless="${session.language == 'en'}">前往库存预警页面</span>
+                    </button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal" style="padding: 8px 20px; border-radius: 8px;">
+                        <span th:if="${session.language == 'en'}">Got it</span>
+                        <span th:unless="${session.language == 'en'}">知道了</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 语言标记，供JavaScript使用 -->
+    <span id="currentLanguage" style="display: none;" th:text="${session.language == 'en' ? 'en' : 'zh'}"></span>
+    
+    <!-- ===== 佣金设置弹窗 ===== -->
+    <div class="modal fade" id="commissionModal" tabindex="-1" role="dialog" aria-labelledby="commissionModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #f59e0b, #d97706); border-bottom: none; padding: 20px 24px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff; opacity: 0.8;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="commissionModalLabel" style="color: #fff; font-weight: 700;">
+                        💰 <span th:if="${session.language == 'en'}">Set Commission</span><span th:unless="${session.language == 'en'}">设置佣金</span>
+                    </h4>
+                </div>
+                <div class="modal-body" style="padding: 24px;">
+                    <input type="hidden" id="commissionOrderId">
+                    <div class="form-group">
+                        <label style="font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px; display: block;">
+                            <span th:if="${session.language == 'en'}">Order ID</span>
+                            <span th:unless="${session.language == 'en'}">订单编号</span>
+                        </label>
+                        <p id="commissionOrderDisplay" style="font-size: 14px; color: #3498db; font-weight: 600; margin: 0 0 16px 0;"></p>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px; display: block;">
+                            <span th:if="${session.language == 'en'}">Commission Amount (¥)</span>
+                            <span th:unless="${session.language == 'en'}">佣金金额（元）</span>
+                        </label>
+                        <input type="number" id="commissionAmount" class="form-control" step="0.01" min="0"
+                               style="padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 16px; width: 100%; outline: none;"
+                               th:placeholder="${session.language == 'en' ? 'Enter commission amount' : '请输入佣金金额'}">
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 16px 24px;">
+                    <button type="button" class="btn btn-default" data-dismiss="modal" style="padding: 8px 20px; border-radius: 8px;">
+                        <span th:if="${session.language == 'en'}">Cancel</span>
+                        <span th:unless="${session.language == 'en'}">取消</span>
+                    </button>
+                    <button type="button" class="btn btn-primary" id="confirmCommissionBtn" style="padding: 8px 20px; border-radius: 8px; background: linear-gradient(135deg, #f59e0b, #d97706); border: none;">
+                        <span th:if="${session.language == 'en'}">Confirm</span>
+                        <span th:unless="${session.language == 'en'}">确认设置</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" th:inline="none">
+        var currentUrl = '';
+        var currentUserId = null;
+        var currentPage = null;
+        var currentGoodsId = null;
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('[DEBUG] Admin main page loaded');
+            
+            // 默认加载数据统计页面
+            loadContent('/admin/statistics/fragment');
+            
+            // 管理员登录后自动检查库存预警
+            checkStockAlert();
+            
+            // 菜单点击事件
+            var menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(function(item) {
+                item.addEventListener('click', function() {
+                    var menuId = this.id;
+                    var submenuId = menuId.replace('Menu', 'Submenu');
+                    
+                    // 清除所有激活状态
+                    document.querySelectorAll('.menu-item').forEach(function(el) { el.classList.remove('active'); });
+                    document.querySelectorAll('.submenu').forEach(function(el) { el.style.display = 'none'; });
+                    document.querySelectorAll('.submenu-item').forEach(function(el) { el.classList.remove('active'); });
+                    document.querySelectorAll('.expand-icon').forEach(function(el) { el.classList.remove('open'); });
+                    
+                    // 设置当前菜单激活
+                    this.classList.add('active');
+                    var submenu = document.getElementById(submenuId);
+                    if (submenu) {
+                        submenu.style.display = 'block';
+                    }
+                    var expandIcon = this.querySelector('.expand-icon');
+                    if (expandIcon) {
+                        expandIcon.classList.add('open');
+                    }
+                });
+            });
+            
+            // 子菜单点击事件 - 使用AJAX加载内容
+            var submenuItems = document.querySelectorAll('.submenu-item');
+            submenuItems.forEach(function(item) {
+                item.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    // 设置子菜单激活状态
+                    document.querySelectorAll('.submenu-item').forEach(function(el) { el.classList.remove('active'); });
+                    this.classList.add('active');
+                    
+                    // 获取URL并加载内容
+                    var url = this.getAttribute('data-url');
+                    if (url) {
+                        loadContent(url + '/fragment');
+                    }
+                });
+            });
+            
+            // 审核按钮
+            $(document).on('click', '.audit-btn', function() {
+                currentUserId = $(this).data('user-id');
+                currentPage = $(this).data('page');
+                $('#auditModal').modal('show');
+            });
+            
+            // 权限管理按钮
+            $(document).on('click', '.permission-btn', function() {
+                currentUserId = $(this).data('user-id');
+                currentPage = $(this).data('page');
+                $('#permissionModal').modal('show');
+            });
+            
+            // 确认审核
+            $(document).on('click', '#confirmAuditBtn', function() {
+                $.post('/admin/user/audit', {userId: currentUserId, page: currentPage}, function(response) {
+                    $('#auditModal').modal('hide');
+                    showSuccessMessage('用户审核成功！');
+                    setTimeout(function() { loadContent('/admin/user/list/fragment?page=' + currentPage); }, 1000);
+                }).fail(function() {
+                    $('#auditModal').modal('hide');
+                    showErrorMessage('审核失败');
+                });
+            });
+            
+            // 确认权限修改
+            $(document).on('click', '#confirmPermissionBtn', function() {
+                var isadmin = $('input[name="permission"]:checked').val();
+                $.post('/admin/user/updatePermission', {userId: currentUserId, page: currentPage, isadmin: isadmin}, function(response) {
+                    $('#permissionModal').modal('hide');
+                    showSuccessMessage('权限修改成功！');
+                    setTimeout(function() { loadContent('/admin/user/list/fragment?page=' + currentPage); }, 1000);
+                }).fail(function() {
+                    $('#permissionModal').modal('hide');
+                    showErrorMessage('权限修改失败');
+                });
+            });
+            
+            // 商品详情按钮
+            $(document).on('click', '.goods-detail-btn', function() {
+                var goodsId = $(this).data('goods-id');
+                $.get('/admin/goods/detail', {goodsId: goodsId}, function(response) {
+                    if (response) {
+                        $('#detailGoodsId').text(response.id);
+                        $('#detailGoodsName').text(response.name);
+                        $('#detailGoodsPrice').text('¥ ' + response.price);
+                        $('#detailGoodsStock').text(response.stock + ' 件');
+                        $('#detailGoodsDesc').text(response.intro || '暂无描述');
+                        $('#detailGoodsType').text(response.typeName || '未分类');
+                        if (response.cover && response.cover !== '') {
+                            $('#detailGoodsImage').html('<img src="' + response.cover + '" alt="' + response.name + '">');
+                        } else {
+                            $('#detailGoodsImage').text('🍰');
+                        }
+                        $('#goodsDetailModal').modal('show');
+                    }
+                }).fail(function() {
+                    showErrorMessage('获取商品详情失败');
+                });
+            });
+            
+            // 商品编辑按钮
+            $(document).on('click', '.goods-edit-btn', function() {
+                var goodsId = $(this).data('goods-id');
+                $.get('/admin/goods/detail', {goodsId: goodsId}, function(response) {
+                    if (response) {
+                        $('#editGoodsId').val(response.id);
+                        $('#editGoodsName').val(response.name);
+                        $('#editGoodsPrice').val(response.price);
+                        $('#editGoodsStock').val(response.stock);
+                        $('#editGoodsDesc').val(response.intro);
+                        
+                        // 先加载商品类型
+                        $.get('/admin/types', function(types) {
+                            var typeSelect = $('#editGoodsType');
+                            typeSelect.empty();
+                            types.forEach(function(type) {
+                                var option = $('<option>').val(type.id).text(type.name);
+                                if (response.type_id === type.id) {
+                                    option.attr('selected', 'selected');
+                                }
+                                typeSelect.append(option);
+                            });
+                        });
+                        
+                        $('#editExistingCover').val(response.cover || '/picture/default.jpg');
+                        $('#editExistingImage1').val(response.image1 || '/picture/default.jpg');
+                        $('#editExistingImage2').val(response.image2 || '/picture/default.jpg');
+                        
+                        var coverImg = $('#editCoverPreview');
+                        if (response.cover && response.cover !== '/picture/default.jpg') {
+                            coverImg.attr('src', response.cover);
+                            coverImg.show();
+                        } else {
+                            coverImg.hide();
+                        }
+                        var img1 = $('#editImage1Preview');
+                        if (response.image1 && response.image1 !== '/picture/default.jpg') {
+                            img1.attr('src', response.image1);
+                            img1.show();
+                        } else {
+                            img1.hide();
+                        }
+                        var img2 = $('#editImage2Preview');
+                        if (response.image2 && response.image2 !== '/picture/default.jpg') {
+                            img2.attr('src', response.image2);
+                            img2.show();
+                        } else {
+                            img2.hide();
+                        }
+                        
+                        $('#goodsEditModal').modal('show');
+                    }
+                }).fail(function() {
+                    showErrorMessage('获取商品信息失败');
+                });
+            });
+            
+            // 商品删除按钮
+            $(document).on('click', '.goods-delete-btn', function() {
+                currentGoodsId = $(this).data('goods-id');
+                $('#goodsDeleteModal').modal('show');
+            });
+            
+            // 确认编辑商品
+            $(document).on('click', '#confirmEditBtn', function() {
+                var formData = new FormData(document.getElementById('editGoodsForm'));
+                $.ajax({
+                    url: '/admin/goods/update',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        $('#goodsEditModal').modal('hide');
+                        if (response && response.success) {
+                            showSuccessMessage('商品修改成功！');
+                            // 检查当前是否在库存预警页面
+                            setTimeout(function() {
+                                if (currentUrl && (currentUrl.indexOf('stock/warning') >= 0 || currentUrl.indexOf('stock/warning/fragment') >= 0)) {
+                                    // 刷新库存预警数据
+                                    if (typeof loadStockWarningData === 'function') {
+                                        loadStockWarningData();
+                                    }
+                                } else {
+                                    // 刷新商品列表页面，强制重新加载
+                                    var oldUrl = currentUrl;
+                                    currentUrl = ''; // 重置currentUrl以允许刷新
+                                    loadContent('/admin/goods/list/fragment');
+                                    currentUrl = oldUrl; // 恢复currentUrl
+                                }
+                            }, 1000);
+                        } else {
+                            showErrorMessage(response ? response.message : '商品修改失败');
+                        }
+                    },
+                    error: function() {
+                        $('#goodsEditModal').modal('hide');
+                        showErrorMessage('商品修改失败');
+                    }
+                });
+            });
+            
+            // 确认删除商品
+            $(document).on('click', '#confirmDeleteBtn', function() {
+                $.post('/admin/goods/delete', {goodsId: currentGoodsId}, function(response) {
+                    $('#goodsDeleteModal').modal('hide');
+                    if (response.success) {
+                        showSuccessMessage('商品删除成功！');
+                    } else {
+                        showErrorMessage(response.message);
+                    }
+                    setTimeout(function() { loadContent('/admin/goods/list/fragment'); }, 1000);
+                }).fail(function() {
+                    $('#goodsDeleteModal').modal('hide');
+                    showErrorMessage('删除失败');
+                });
+            });
+            
+            // 新增商品确认按钮
+            $(document).on('click', '#confirmAddBtn', function() {
+                var formData = new FormData(document.getElementById('addGoodsForm'));
+                $.ajax({
+                    url: '/admin/goods/save',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        if (response && response.success) {
+                            showSuccessMessage('商品新增成功！');
+                            setTimeout(function() { loadContent('/admin/goods/list/fragment'); }, 1000);
+                        } else {
+                            showErrorMessage(response ? response.message : '商品新增失败');
+                        }
+                    },
+                    error: function() {
+                        showErrorMessage('商品新增失败');
+                    }
+                });
+            });
+            
+            // 发货按钮
+            $(document).on('click', '.ship-btn', function() {
+                var orderId = $(this).data('order-id');
+                if (confirm('确定要发货吗？')) {
+                    $.post('/admin/order/ship', {orderId: orderId}, function(response) {
+                        if (response.success) {
+                            showSuccessMessage('发货成功！');
+                            setTimeout(function() { loadContent('/admin/order/list/fragment'); }, 1000);
+                        } else {
+                            showErrorMessage(response.message);
+                        }
+                    }).fail(function() {
+                        showErrorMessage('发货失败');
+                    });
+                }
+            });
+            
+            // 完成按钮
+            $(document).on('click', '.complete-btn', function() {
+                var orderId = $(this).data('order-id');
+                if (confirm('确定要完成该订单吗？')) {
+                    $.post('/admin/order/complete', {orderId: orderId}, function(response) {
+                        if (response.success) {
+                            showSuccessMessage('订单已完成！');
+                            setTimeout(function() { loadContent('/admin/order/list/fragment'); }, 1000);
+                        } else {
+                            showErrorMessage(response.message);
+                        }
+                    }).fail(function() {
+                        showErrorMessage('操作失败');
+                    });
+                }
+            });
+            
+            // 订单详情按钮
+            $(document).on('click', '.order-detail-btn', function() {
+                var orderId = $(this).data('order-id');
+                $.get('/admin/order/detail', {orderId: orderId}, function(response) {
+                    if (response.success && response.data) {
+                        var order = response.data.order;
+                        var items = response.data.orderItems || [];
+                        
+                        var paytypeMap = {1: '微信支付', 2: '支付宝', 3: '货到付款'};
+                        var statusMap = {1: '未付款', 2: '未发货', 3: '已发货', 4: '已完成'};
+                        
+                        var html = '<div class="order-detail-section">';
+                        html += '<div class="detail-card">';
+                        html += '<div class="detail-card-title">&#128230; 收件信息</div>';
+                        html += '<div class="detail-grid">';
+                        html += '<div class="detail-item"><span class="detail-label">收货人</span><span class="detail-value">' + (order.name || '') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">联系电话</span><span class="detail-value">' + (order.phone || '') + '</span></div>';
+                        html += '<div class="detail-item" style="grid-column: 1 / -1;"><span class="detail-label">收货地址</span><span class="detail-value">' + (order.address || '') + '</span></div>';
+                        html += '</div>';
+                        html += '</div>';
+                        
+                        html += '<div class="detail-card">';
+                        html += '<div class="detail-card-title">&#128203; 订单信息</div>';
+                        html += '<div class="detail-grid">';
+                        html += '<div class="detail-item"><span class="detail-label">订单编号</span><span class="detail-value">' + (order.id || '') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">总金额</span><span class="detail-value order-price">¥' + (order.total || 0) + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">商品总数</span><span class="detail-value">' + (order.amount || 0) + ' 件</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">支付方式</span><span class="detail-value">' + (paytypeMap[order.paytype] || '未支付') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">订单状态</span><span class="detail-value">' + (statusMap[order.status] || '未知') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">下单时间</span><span class="detail-value">' + (order.datetime || '') + '</span></div>';
+                        html += '</div>';
+                        html += '</div>';
+                        
+                        html += '<div class="detail-card">';
+                        html += '<div class="detail-card-title">&#127873; 商品信息</div>';
+                        html += '<div style="max-height: 300px; overflow-y: auto;">';
+                        if (items.length > 0) {
+                            html += '<table class="detail-goods-table"><thead><tr><th>商品名称</th><th>商品图片</th><th>单价</th><th>数量</th><th>小计</th></tr></thead><tbody>';
+                            items.forEach(function(item) {
+                                var goodsName = item.goods_name || item.name || '未知商品';
+                                var goodsCover = item.goods_cover || item.cover || '/picture/default.jpg';
+                                var price = item.price || 0;
+                                var amount = item.amount || item.num || 0;
+                                var total = (price * amount).toFixed(2);
+                                html += '<tr>';
+                                html += '<td>' + goodsName + '</td>';
+                                html += '<td><img src="' + goodsCover + '" alt="' + goodsName + '" class="goods-thumb" onerror="this.style.display=\'none\'"></td>';
+                                html += '<td>¥' + price + '</td>';
+                                html += '<td>' + amount + '</td>';
+                                html += '<td class="order-price">¥' + total + '</td>';
+                                html += '</tr>';
+                            });
+                            html += '</tbody></table>';
+                        } else {
+                            html += '<div class="empty-state">暂无商品信息</div>';
+                        }
+                        html += '</div>';
+                        html += '</div>';
+                        html += '</div>';
+                        
+                        $('#orderDetailBody').html(html);
+                        $('#orderDetailModal').modal('show');
+                    }
+                }).fail(function() {
+                    showErrorMessage('获取订单详情失败');
+                });
+            });
+            
+            // 佣金设置按钮
+            $(document).on('click', '.commission-btn', function() {
+                var orderId = $(this).data('order-id');
+                $('#commissionOrderId').val(orderId);
+                $('#commissionOrderDisplay').text(orderId);
+                $('#commissionAmount').val('');
+                $('#commissionModal').modal('show');
+            });
+        });
+        
+        // AJAX加载内容
+        function loadContent(url) {
+            if (url === currentUrl) return;
+            
+            currentUrl = url;
+            var contentWrapper = document.getElementById('contentWrapper');
+            
+            // 显示加载状态
+            contentWrapper.innerHTML = '<div class="content-loading"><div class="loading-spinner"></div><span>加载中...</span></div>';
+            
+            // AJAX请求 - 强制解析为HTML
+            $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'html',
+                success: function(html) {
+                    // 清空现有内容
+                    contentWrapper.innerHTML = '';
+                    
+                    // 创建临时容器来解析HTML
+                    var tempContainer = document.createElement('div');
+                    tempContainer.innerHTML = html;
+                    
+                    // 分离style标签并注入到document head
+                    var styleElements = tempContainer.querySelectorAll('style');
+                    styleElements.forEach(function(style) {
+                        var styleNode = document.createElement('style');
+                        styleNode.textContent = style.textContent || style.innerText;
+                        document.head.appendChild(styleNode);
+                        style.remove();
+                    });
+                    
+                    // 分离script标签和其他内容
+                    var scripts = [];
+                    var scriptElements = tempContainer.querySelectorAll('script');
+                    scriptElements.forEach(function(script) {
+                        var scriptData = {
+                            type: script.type || 'text/javascript',
+                            src: script.src,
+                            text: script.textContent || script.innerText
+                        };
+                        scripts.push(scriptData);
+                        script.remove();
+                    });
+                    
+                    // 将非脚本内容添加到页面
+                    contentWrapper.appendChild(tempContainer);
+                    
+                    // 更新页面标题
+                    var title = extractTitle(html);
+                    if (title) {
+                        document.getElementById('pageTitle').textContent = title;
+                    }
+                    
+                    // 重新绑定事件
+                    rebindEvents();
+                    
+                    // 如果是库存预警页面，手动触发数据加载
+                    if (document.getElementById('stockWarningPanel')) {
+                        loadStockWarningData();
+                    }
+                    
+                    // 执行内嵌脚本
+                    executeScripts(scripts);
+                },
+                error: function(xhr, status, error) {
+                    console.log('[DEBUG] Load content failed:', status, error);
+                    contentWrapper.innerHTML = '<div class="content-loading"><span>加载失败，请刷新重试</span></div>';
+                }
+            });
+        }
+        
+        // 执行脚本
+        function executeScripts(scripts) {
+            scripts.forEach(function(scriptData) {
+                var script = document.createElement('script');
+                script.type = scriptData.type;
+                if (scriptData.src) {
+                    script.src = scriptData.src;
+                } else {
+                    script.textContent = scriptData.text;
+                }
+                document.head.appendChild(script);
+                // 执行后移除临时脚本标签
+                script.onload = function() {
+                    script.remove();
+                };
+            });
+        }
+        
+        // 从HTML中提取标题
+        function extractTitle(html) {
+            if (typeof html !== 'string') {
+                return '管理后台';
+            }
+            var match = html.match(/<!--\s*page-title:\s*([^-->]+)\s*-->/);
+            return match ? match[1].trim() : '管理后台';
+        }
+        
+        // 全局分页 AJAX 点击处理 - 所有带 .pagination-ajax 类的链接都用 AJAX 加载
+        $(document).off('click', 'a.pagination-ajax').on('click', 'a.pagination-ajax', function(e) {
+            e.preventDefault();
+            var url = $(this).attr('href');
+            if (url && typeof loadContent === 'function') {
+                loadContent(url);
+            }
+            return false;
+        });
+        
+        // 重新绑定事件
+        function rebindEvents() {
+            console.log('[DEBUG] Rebinding events');
+            
+            // 用户审核按钮
+            $(document).off('click', '.audit-btn').on('click', '.audit-btn', function() {
+                currentUserId = $(this).data('user-id');
+                currentPage = $(this).data('page');
+                $('#auditModal').modal('show');
+            });
+            
+            // 用户修改按钮
+            $(document).off('click', '.user-edit-btn').on('click', '.user-edit-btn', function() {
+                var userId = $(this).data('user-id');
+                currentPage = $(this).data('page');
+                $.get('/admin/user/detail', {userId: userId}, function(user) {
+                    if (user) {
+                        $('#editUserId').val(user.id);
+                        $('#editUserPage').val(currentPage);
+                        $('#editUserUsername').val(user.username);
+                        $('#editUserEmail').val(user.email);
+                        $('#editUserName').val(user.name);
+                        $('#editUserPhone').val(user.phone);
+                        $('#editUserAddress').val(user.address);
+                        $('#userEditModal').modal('show');
+                    }
+                }).fail(function() {
+                    showErrorMessage('获取用户信息失败');
+                });
+            });
+            
+            // 用户权限管理按钮
+            $(document).off('click', '.permission-btn').on('click', '.permission-btn', function() {
+                currentUserId = $(this).data('user-id');
+                currentPage = $(this).data('page');
+                $('#permissionModal').modal('show');
+            });
+            
+            // 用户冻结按钮
+            $(document).off('click', '.user-freeze-btn').on('click', '.user-freeze-btn', function() {
+                var userId = $(this).data('user-id');
+                var page = $(this).data('page');
+                if (confirm('确认冻结该用户？冻结后用户将无法登录系统。')) {
+                    $.post('/admin/user/freeze', {userId: userId, status: '0', page: page}, function(response) {
+                        if (response && response.success) {
+                            showSuccessMessage('用户已冻结');
+                            setTimeout(function() { loadContent('/admin/user/list/fragment?page=' + page); }, 1000);
+                        } else {
+                            showErrorMessage(response ? response.message : '冻结失败');
+                        }
+                    }).fail(function() {
+                        showErrorMessage('冻结失败');
+                    });
+                }
+            });
+            
+            // 确认修改用户
+            $(document).off('click', '#confirmUserEditBtn').on('click', '#confirmUserEditBtn', function() {
+                var formData = $('#editUserForm').serialize();
+                $.post('/admin/user/update', formData, function(response) {
+                    $('#userEditModal').modal('hide');
+                    if (response && response.success) {
+                        showSuccessMessage('用户信息修改成功！');
+                        setTimeout(function() { loadContent('/admin/user/list/fragment?page=' + currentPage); }, 1000);
+                    } else {
+                        showErrorMessage(response ? response.message : '修改失败');
+                    }
+                }).fail(function() {
+                    $('#userEditModal').modal('hide');
+                    showErrorMessage('修改失败');
+                });
+            });
+            
+            // 商品详情按钮
+            $(document).off('click', '.goods-detail-btn').on('click', '.goods-detail-btn', function() {
+                var goodsId = $(this).data('goods-id');
+                $.get('/admin/goods/detail', {goodsId: goodsId}, function(response) {
+                    if (response) {
+                        $('#detailGoodsId').text(response.id);
+                        $('#detailGoodsName').text(response.name);
+                        $('#detailGoodsPrice').text('¥ ' + response.price);
+                        $('#detailGoodsStock').text(response.stock + ' 件');
+                        $('#detailGoodsDesc').text(response.intro || '暂无描述');
+                        $('#detailGoodsType').text(response.typeName || '未分类');
+                        if (response.cover && response.cover !== '') {
+                            $('#detailGoodsImage').html('<img src="' + response.cover + '" alt="' + response.name + '">');
+                        } else {
+                            $('#detailGoodsImage').text('🍰');
+                        }
+                        $('#goodsDetailModal').modal('show');
+                    }
+                }).fail(function() {
+                    showErrorMessage('获取商品详情失败');
+                });
+            });
+            
+            // 商品编辑按钮
+            $(document).off('click', '.goods-edit-btn').on('click', '.goods-edit-btn', function() {
+                var goodsId = $(this).data('goods-id');
+                $.get('/admin/goods/detail', {goodsId: goodsId}, function(response) {
+                    if (response) {
+                        $('#editGoodsId').val(response.id);
+                        $('#editGoodsName').val(response.name);
+                        $('#editGoodsPrice').val(response.price);
+                        $('#editGoodsStock').val(response.stock);
+                        $('#editGoodsDesc').val(response.intro);
+                        
+                        // 先加载商品类型
+                        $.get('/admin/types', function(types) {
+                            var typeSelect = $('#editGoodsType');
+                            typeSelect.empty();
+                            types.forEach(function(type) {
+                                var option = $('<option>').val(type.id).text(type.name);
+                                if (response.type_id === type.id) {
+                                    option.attr('selected', 'selected');
+                                }
+                                typeSelect.append(option);
+                            });
+                        });
+                        
+                        $('#editExistingCover').val(response.cover || '/picture/default.jpg');
+                        $('#editExistingImage1').val(response.image1 || '/picture/default.jpg');
+                        $('#editExistingImage2').val(response.image2 || '/picture/default.jpg');
+                        
+                        var coverImg = $('#editCoverPreview');
+                        if (response.cover && response.cover !== '/picture/default.jpg') {
+                            coverImg.attr('src', response.cover);
+                            coverImg.show();
+                        } else {
+                            coverImg.hide();
+                        }
+                        var img1 = $('#editImage1Preview');
+                        if (response.image1 && response.image1 !== '/picture/default.jpg') {
+                            img1.attr('src', response.image1);
+                            img1.show();
+                        } else {
+                            img1.hide();
+                        }
+                        var img2 = $('#editImage2Preview');
+                        if (response.image2 && response.image2 !== '/picture/default.jpg') {
+                            img2.attr('src', response.image2);
+                            img2.show();
+                        } else {
+                            img2.hide();
+                        }
+                        
+                        $('#goodsEditModal').modal('show');
+                    }
+                }).fail(function() {
+                    showErrorMessage('获取商品信息失败');
+                });
+            });
+            
+            // 商品删除按钮
+            $(document).off('click', '.goods-delete-btn').on('click', '.goods-delete-btn', function() {
+                currentGoodsId = $(this).data('goods-id');
+                $('#goodsDeleteModal').modal('show');
+            });
+            
+            // 新增商品确认按钮
+            $(document).off('click', '#confirmAddBtn').on('click', '#confirmAddBtn', function() {
+                var formData = new FormData(document.getElementById('addGoodsForm'));
+                $.ajax({
+                    url: '/admin/goods/save',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        if (response && response.success) {
+                            showSuccessMessage('商品新增成功！');
+                            setTimeout(function() { loadContent('/admin/goods/list/fragment'); }, 1000);
+                        } else {
+                            showErrorMessage(response ? response.message : '商品新增失败');
+                        }
+                    },
+                    error: function() {
+                        showErrorMessage('商品新增失败');
+                    }
+                });
+            });
+            
+            // 发货按钮
+            $(document).off('click', '.ship-btn').on('click', '.ship-btn', function() {
+                var orderId = $(this).data('order-id');
+                var $btn = $(this);
+                $btn.prop('disabled', true).text('处理中...');
+                $.post('/admin/order/ship', {orderId: orderId}, function(response) {
+                    $btn.prop('disabled', false).text('发货');
+                    if (response.success) {
+                        showSuccessMessage('发货成功！');
+                        loadContent('/admin/order/list/fragment');
+                    } else {
+                        showErrorMessage(response.message);
+                    }
+                }).fail(function() {
+                    $btn.prop('disabled', false).text('发货');
+                    showErrorMessage('发货失败');
+                });
+            });
+            
+            // 完成按钮
+            $(document).off('click', '.complete-btn').on('click', '.complete-btn', function() {
+                var orderId = $(this).data('order-id');
+                var $btn = $(this);
+                $btn.prop('disabled', true).text('处理中...');
+                $.post('/admin/order/complete', {orderId: orderId}, function(response) {
+                    $btn.prop('disabled', false).text('完成');
+                    if (response.success) {
+                        showSuccessMessage('订单已完成！');
+                        loadContent('/admin/order/list/fragment');
+                    } else {
+                        showErrorMessage(response.message);
+                    }
+                }).fail(function() {
+                    $btn.prop('disabled', false).text('完成');
+                    showErrorMessage('操作失败');
+                });
+            });
+            
+            // 订单详情按钮
+            $(document).off('click', '.order-detail-btn').on('click', '.order-detail-btn', function() {
+                var orderId = $(this).data('order-id');
+                $.get('/admin/order/detail', {orderId: orderId}, function(response) {
+                    if (response.success && response.data) {
+                        var order = response.data.order;
+                        var items = response.data.orderItems || [];
+                        
+                        var paytypeMap = {1: '微信支付', 2: '支付宝', 3: '货到付款'};
+                        var statusMap = {1: '未付款', 2: '未发货', 3: '已发货', 4: '已完成'};
+                        
+                        var html = '<div class="order-detail-section">';
+                        html += '<div class="detail-card">';
+                        html += '<div class="detail-card-title">&#128230; 收件信息</div>';
+                        html += '<div class="detail-grid">';
+                        html += '<div class="detail-item"><span class="detail-label">收货人</span><span class="detail-value">' + (order.name || '') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">联系电话</span><span class="detail-value">' + (order.phone || '') + '</span></div>';
+                        html += '<div class="detail-item" style="grid-column: 1 / -1;"><span class="detail-label">收货地址</span><span class="detail-value">' + (order.address || '') + '</span></div>';
+                        html += '</div>';
+                        html += '</div>';
+                        
+                        html += '<div class="detail-card">';
+                        html += '<div class="detail-card-title">&#128203; 订单信息</div>';
+                        html += '<div class="detail-grid">';
+                        html += '<div class="detail-item"><span class="detail-label">订单编号</span><span class="detail-value">' + (order.id || '') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">总金额</span><span class="detail-value order-price">¥' + (order.total || 0) + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">商品总数</span><span class="detail-value">' + (order.amount || 0) + ' 件</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">支付方式</span><span class="detail-value">' + (paytypeMap[order.paytype] || '未支付') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">订单状态</span><span class="detail-value">' + (statusMap[order.status] || '未知') + '</span></div>';
+                        html += '<div class="detail-item"><span class="detail-label">下单时间</span><span class="detail-value">' + (order.datetime || '') + '</span></div>';
+                        html += '</div>';
+                        html += '</div>';
+                        
+                        html += '<div class="detail-card">';
+                        html += '<div class="detail-card-title">&#127873; 商品信息</div>';
+                        html += '<div style="max-height: 300px; overflow-y: auto;">';
+                        if (items.length > 0) {
+                            html += '<table class="detail-goods-table"><thead><tr><th>商品名称</th><th>商品图片</th><th>单价</th><th>数量</th><th>小计</th></tr></thead><tbody>';
+                            items.forEach(function(item) {
+                                var goodsName = item.goods_name || item.name || '未知商品';
+                                var goodsCover = item.goods_cover || item.cover || '/picture/default.jpg';
+                                var price = item.price || 0;
+                                var amount = item.amount || item.num || 0;
+                                var total = (price * amount).toFixed(2);
+                                html += '<tr>';
+                                html += '<td>' + goodsName + '</td>';
+                                html += '<td><img src="' + goodsCover + '" alt="' + goodsName + '" class="goods-thumb" onerror="this.style.display=\'none\'"></td>';
+                                html += '<td>¥' + price + '</td>';
+                                html += '<td>' + amount + '</td>';
+                                html += '<td class="order-price">¥' + total + '</td>';
+                                html += '</tr>';
+                            });
+                            html += '</tbody></table>';
+                        } else {
+                            html += '<div style="text-align:center;color:rgba(255,255,255,0.5);padding:30px;">暂无商品信息</div>';
+                        }
+                        html += '</div>';
+                        html += '</div>';
+                        html += '</div>';
+                        
+                        $('#orderDetailBody').html(html);
+                        $('#orderDetailModal').modal('show');
+                    }
+                }).fail(function() {
+                    showErrorMessage('获取订单详情失败');
+                });
+            });
+            
+            // 搜索表单提交（订单搜索）
+            $(document).off('submit', '#orderSearchForm').on('submit', '#orderSearchForm', function(e) {
+                e.preventDefault();
+                var formData = $(this).serialize();
+                loadContent('/admin/order/list/fragment?' + formData);
+            });
+            
+            // 搜索表单提交（商品搜索）
+            $(document).off('submit', '#goodsSearchForm').on('submit', '#goodsSearchForm', function(e) {
+                e.preventDefault();
+                var formData = $(this).serialize();
+                loadContent('/admin/goods/list/fragment?' + formData);
+            });
+            
+            // 商品搜索按钮
+            $(document).off('click', '.goods-search-btn').on('click', '.goods-search-btn', function() {
+                var formData = $('#goodsSearchForm').serialize();
+                loadContent('/admin/goods/list/fragment?' + formData);
+            });
+            
+            // 商品重置按钮
+            $(document).off('click', '.goods-reset-btn').on('click', '.goods-reset-btn', function() {
+                loadContent('/admin/goods/list/fragment');
+            });
+            
+            // 重置按钮
+            $(document).off('click', '.search-reset-btn').on('click', '.search-reset-btn', function() {
+                loadContent('/admin/order/list/fragment');
+            });
+            
+            // 订单管理 - 重置按钮
+            $(document).off('click', '.order-reset-btn').on('click', '.order-reset-btn', function() {
+                loadContent('/admin/order/list/fragment');
+            });
+            
+            // 分页链接
+            $(document).off('click', '.pagination a').on('click', '.pagination a', function(e) {
+                e.preventDefault();
+                var href = $(this).attr('href');
+                if (href) {
+                    loadContent(href);
+                }
+            });
+            
+            // 分类管理 - 修改按钮
+            $(document).off('click', '.edit-type-btn').on('click', '.edit-type-btn', function() {
+                var typeId = $(this).data('type-id');
+                var typeName = $(this).data('type-name');
+                $('#editTypeId').val(typeId);
+                $('#editTypeName').val(typeName);
+                $('#editTypeModal').modal('show');
+            });
+            
+            // 分类管理 - 删除按钮
+            $(document).off('click', '.delete-type-btn').on('click', '.delete-type-btn', function() {
+                var typeId = $(this).data('type-id');
+                var typeName = $(this).data('type-name');
+                if (confirm('确定要删除分类 "' + typeName + '" 吗？')) {
+                    $.post('/admin/type/delete', {id: typeId}, function(response) {
+                        if (response.success) {
+                            showSuccessMessage('删除成功！');
+                            loadContent('/admin/type/list/fragment');
+                        } else {
+                            showErrorMessage(response.message);
+                        }
+                    }).fail(function() {
+                        showErrorMessage('删除失败');
+                    });
+                }
+            });
+            
+            // 夜间模式切换
+            $(document).off('change', '#darkModeToggle').on('change', '#darkModeToggle', function() {
+                var enabled = this.checked;
+                $.post('/admin/darkmode/switch', {enabled: enabled}, function(data) {
+                    if (data && data.success) {
+                        showSuccessMessage(data.message);
+                        if (enabled) {
+                            document.body.classList.add('dark-mode');
+                        } else {
+                            document.body.classList.remove('dark-mode');
+                        }
+                    } else {
+                        showErrorMessage(data.message || '切换失败');
+                    }
+                }).fail(function() {
+                    showErrorMessage('切换夜间模式失败');
+                });
+            });
+            
+            // 语言切换
+            $(document).off('change', '#langSelect').on('change', '#langSelect', function() {
+                var lang = this.value;
+                $.post('/admin/language/switch', {lang: lang}, function(data) {
+                    if (data && data.success) {
+                        showSuccessMessage(data.message);
+                        // 刷新页面以应用新语言
+                        location.reload();
+                    } else {
+                        showErrorMessage(data.message || '切换失败');
+                    }
+                }).fail(function() {
+                    showErrorMessage('切换语言失败');
+                });
+            });
+            
+            // 提交密码修改
+            $(document).off('click', '#confirmPasswordBtn').on('click', '#confirmPasswordBtn', function() {
+                submitPasswordChange();
+            });
+            
+            // 佣金设置按钮
+            $(document).off('click', '.commission-btn').on('click', '.commission-btn', function() {
+                var orderId = $(this).data('order-id');
+                $('#commissionOrderId').val(orderId);
+                $('#commissionOrderDisplay').text(orderId);
+                $('#commissionAmount').val('');
+                $('#commissionModal').modal('show');
+            });
+            
+            // 确认佣金设置
+            $(document).off('click', '#confirmCommissionBtn').on('click', '#confirmCommissionBtn', function() {
+                var orderId = $('#commissionOrderId').val();
+                var commission = $('#commissionAmount').val();
+                
+                if (!commission || parseFloat(commission) < 0) {
+                    showErrorMessage('请输入有效的佣金金额');
+                    return;
+                }
+                
+                $.post('/admin/order/commission', {
+                    orderId: orderId,
+                    commission: commission
+                }, function(response) {
+                    $('#commissionModal').modal('hide');
+                    if (response.success) {
+                        showSuccessMessage('佣金设置成功！');
+                        loadContent('/admin/order/list/fragment');
+                    } else {
+                        showErrorMessage(response.message);
+                    }
+                }).fail(function() {
+                    $('#commissionModal').modal('hide');
+                    showErrorMessage('佣金设置失败');
+                });
+            });
+            
+            // 检测统计页面并初始化图表
+            if (document.getElementById('statisticsPanel')) {
+                initStatisticsCharts();
+            }
+        }
+        
+        // 提交密码修改函数
+        function submitPasswordChange() {
+            var oldPassword = document.querySelector('#passwordModal input[name="oldPassword"]').value;
+            var newPassword = document.querySelector('#passwordModal input[name="newPassword"]').value;
+
+            if (!oldPassword.trim()) {
+                showErrorMessage('请输入原密码');
+                return;
+            }
+            if (!newPassword.trim()) {
+                showErrorMessage('请输入新密码');
+                return;
+            }
+
+            $.post('/admin/password/change', {
+                oldPassword: oldPassword,
+                newPassword: newPassword
+            }, function(data) {
+                if (data && data.success) {
+                    showSuccessMessage(data.message);
+                    document.getElementById('passwordModal').style.display = 'none';
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    showErrorMessage(data.message || '修改失败');
+                }
+            }).fail(function() {
+                showErrorMessage('修改密码失败');
+            });
+        }
+        
+        // 切换骑手禁用/启用状态
+        function toggleRiderStatus(btn) {
+            var riderId = $(btn).data('rider-id');
+            var isActive = $(btn).hasClass('btn-rider-disable');
+            var newStatus = isActive ? 0 : 1;
+            var msg = isActive ? '确定要禁用该骑手吗？' : '确定要启用该骑手吗？';
+            
+            if (!confirm(msg)) return;
+            
+            $.post('/admin/rider/status', {
+                id: riderId,
+                status: newStatus
+            }, function(response) {
+                if (response.success) {
+                    showSuccessMessage(response.message);
+                    loadContent('/admin/rider/list/fragment');
+                } else {
+                    showErrorMessage(response.message);
+                }
+            }).fail(function() {
+                showErrorMessage('操作失败');
+            });
+        }
+        
+        // 统计数据图表变量
+        var statsCharts = {};
+        
+        // 初始化统计数据图表
+        function initStatisticsCharts() {
+            console.log('[DEBUG] 初始化统计图表');
+            
+            // 等待两帧，确保浏览器完成 DOM 渲染和 CSS 布局
+            requestAnimationFrame(function() {
+                requestAnimationFrame(function() {
+                    var chartIds = ['monthlyChart', 'orderStatusChart', 'paymentChart', 'categoryChart', 'globeChart', 'flightChart'];
+                    
+                    // 销毁旧图表实例并重新初始化
+                    chartIds.forEach(function(id) {
+                        var dom = document.getElementById(id);
+                        if (dom) {
+                            // 检查容器宽高是否有效，避免 canvas 宽高为 0
+                            var rect = dom.getBoundingClientRect();
+                            if (rect.width === 0 || rect.height === 0) {
+                                console.warn('[DEBUG] 图表容器 ' + id + ' 宽高为0，设置默认尺寸');
+                                // 设置最小尺寸确保 ECharts 不会报错
+                                dom.style.width = '100%';
+                                dom.style.height = dom.classList.contains('flight-chart') || dom.classList.contains('globe-chart') ? '400px' : '300px';
+                            }
+                            
+                            // 先检查是否已有 ECharts 实例，有则销毁
+                            var existingInstance = echarts.getInstanceByDom(dom);
+                            if (existingInstance) {
+                                existingInstance.dispose();
+                            }
+                            if (statsCharts[id]) {
+                                statsCharts[id].dispose();
+                            }
+                            
+                            // 新初始化图表，设置 explicitWidth/explicitHeight 避免空尺寸问题
+                            statsCharts[id] = echarts.init(dom);
+                            
+                            // 初始化后强制 resize 确认尺寸
+                            if (statsCharts[id] && !statsCharts[id].isDisposed()) {
+                                statsCharts[id].resize();
+                            }
+                        }
+                    });
+                    
+                    // 加载所有统计数据
+                    loadOverviewData();
+                    loadMonthlyChart();
+                    loadOrderStatusChart();
+                    loadPaymentChart();
+                    loadCategoryChart();
+                    loadGlobeChart();
+                    loadFlightChart();
+                });
+            });
+            
+            // 窗口 resize 时重新调整图表大小
+            window.addEventListener('resize', function() {
+                for (var key in statsCharts) {
+                    if (statsCharts[key] && !statsCharts[key].isDisposed()) {
+                        statsCharts[key].resize();
+                    }
+                }
+            });
+        }
+        
+        // 获取概览数据
+        function loadOverviewData() {
+            $.get('/admin/statistics/overview', function(data) {
+                if (data && data.success) {
+                    animateStatsValue('userCount', 0, data.userCount || 0, 1500);
+                    animateStatsValue('goodsCount', 0, data.goodsCount || 0, 1500);
+                    animateStatsValue('orderCount', 0, data.orderCount || 0, 1500);
+                    animateStatsValue('totalSales', 0, Math.round(data.totalSales || 0), 2000);
+                    animateStatsValue('avgOrderAmount', 0, parseFloat(data.avgOrderAmount || 0), 1500);
+                    animateStatsValue('pendingCount', 0, data.pendingCount || 0, 1500);
+                    animateStatsValue('lowStockCount', 0, data.lowStockCount || 0, 1500);
+                } else {
+                    console.log('[DEBUG] 概览数据加载失败或为空');
+                }
+            }).fail(function() {
+                console.log('[DEBUG] 概览数据接口请求失败');
+            });
+        }
+        
+        // 管理员登录后自动检查库存预警
+        function checkStockAlert() {
+            console.log('[DEBUG] 检查库存预警...');
+            var lang = $('#currentLanguage').text() || 'zh';
+            $.get('/admin/stock/checkAlert', function(data) {
+                if (data && data.success && data.count > 0) {
+                    // 构建预警商品列表HTML
+                    var html = '<div style="text-align: left;">';
+                    if (lang === 'en') {
+                        html += '<p style="color: #dc2626; font-size: 15px; margin-bottom: 16px; font-weight: 600;">';
+                        html += 'Current alert threshold: <strong>' + data.threshold + '</strong> items. <strong>' + data.count + '</strong> products are low in stock!';
+                        html += '</p>';
+                        html += '<table style="width: 100%; border-collapse: collapse;">';
+                        html += '<thead><tr style="background: #fef2f2;">';
+                        html += '<th style="padding: 10px; text-align: left; border-bottom: 2px solid #fca5a5;">Product</th>';
+                        html += '<th style="padding: 10px; text-align: left; border-bottom: 2px solid #fca5a5;">Category</th>';
+                        html += '<th style="padding: 10px; text-align: left; border-bottom: 2px solid #fca5a5;">Stock</th>';
+                        html += '<th style="padding: 10px; text-align: left; border-bottom: 2px solid #fca5a5;">Status</th>';
+                        html += '</tr></thead><tbody>';
+                        
+                        data.goodsList.forEach(function(goods) {
+                            var statusText = goods.stock === 0 ? 'Out of stock' : 'Low stock';
+                            var rowStyle = goods.stock === 0 ? 'background: #fff5f5;' : '';
+                            html += '<tr style="' + rowStyle + '">';
+                            html += '<td style="padding: 10px; border-bottom: 1px solid #fee2e2;">' + (goods.name || 'Unknown') + '</td>';
+                            html += '<td style="padding: 10px; border-bottom: 1px solid #fee2e2;">' + (goods.typeName || 'Uncategorized') + '</td>';
+                            html += '<td style="padding: 10px; border-bottom: 1px solid #fee2e2; font-weight: 600; color: #dc2626;">' + goods.stock + ' items</td>';
+                            html += '<td style="padding: 10px; border-bottom: 1px solid #fee2e2;">' + statusText + '</td>';
+                            html += '</tr>';
+                        });
+                    } else {
+                        html += '<p style="color: #dc2626; font-size: 15px; margin-bottom: 16px; font-weight: 600;">';
+                        html += '当前库存预警阈值：<strong>' + data.threshold + '</strong> 件，共有 <strong>' + data.count + '</strong> 件商品库存不足！';
+                        html += '</p>';
+                        html += '<table style="width: 100%; border-collapse: collapse;">';
+                        html += '<thead><tr style="background: #fef2f2;">';
+                        html += '<th style="padding: 10px; text-align: left; border-bottom: 2px solid #fca5a5;">商品名称</th>';
+                        html += '<th style="padding: 10px; text-align: left; border-bottom: 2px solid #fca5a5;">分类</th>';
+                        html += '<th style="padding: 10px; text-align: left; border-bottom: 2px solid #fca5a5;">库存</th>';
+                        html += '<th style="padding: 10px; text-align: left; border-bottom: 2px solid #fca5a5;">状态</th>';
+                        html += '</tr></thead><tbody>';
+                        
+                        data.goodsList.forEach(function(goods) {
+                            var statusText = goods.stock === 0 ? '已售罄' : '库存不足';
+                            var rowStyle = goods.stock === 0 ? 'background: #fff5f5;' : '';
+                            html += '<tr style="' + rowStyle + '">';
+                            html += '<td style="padding: 10px; border-bottom: 1px solid #fee2e2;">' + (goods.name || '未知') + '</td>';
+                            html += '<td style="padding: 10px; border-bottom: 1px solid #fee2e2;">' + (goods.typeName || '未分类') + '</td>';
+                            html += '<td style="padding: 10px; border-bottom: 1px solid #fee2e2; font-weight: 600; color: #dc2626;">' + goods.stock + ' 件</td>';
+                            html += '<td style="padding: 10px; border-bottom: 1px solid #fee2e2;">' + statusText + '</td>';
+                            html += '</tr>';
+                        });
+                    }
+                    
+                    html += '</tbody></table></div>';
+                    
+                    $('#stockAlertContent').html(html);
+                    $('#stockAlertModal').modal('show');
+                } else {
+                    console.log('[DEBUG] ' + (lang === 'en' ? 'No stock alerts' : '暂无库存预警商品'));
+                }
+            }).fail(function() {
+                console.log('[DEBUG] ' + (lang === 'en' ? 'Failed to check stock alert' : '库存预警检查失败'));
+            });
+        }
+        
+        // 前往库存预警页面按钮
+        $(document).on('click', '#gotoStockWarningBtn', function() {
+            $('#stockAlertModal').modal('hide');
+            // 模拟点击侧边栏的库存预警菜单
+            loadContent('/admin/stock/warning/fragment');
+        });
+        
+        // 加载库存预警数据（处理所有初始化逻辑）
+        function loadStockWarningData() {
+            console.log('[库存预警] 初始化...');
+            
+            // 加载当前阈值
+            $.get('/admin/stock/getThreshold', function(thresholdData) {
+                var threshold = (thresholdData && thresholdData.success) ? thresholdData.threshold : 10;
+                $('#currentThreshold').text(threshold);
+                $('#thresholdInput').val(threshold);
+                
+                // 加载预警数据
+                $.get('/admin/statistics/lowStock', {threshold: threshold}, function(data) {
+                    $('#loadingData').hide();
+                    
+                    if (data && data.success && data.goodsList && data.goodsList.length > 0) {
+                        var html = '';
+                        data.goodsList.forEach(function(goods) {
+                            var stockClass = '';
+                            var stockLevel = '';
+                            if (goods.stock === 0) {
+                                stockClass = 'stock-out';
+                                stockLevel = '已售罄';
+                            } else if (goods.stock <= 3) {
+                                stockClass = 'stock-critical';
+                                stockLevel = '严重不足';
+                            } else {
+                                stockClass = 'stock-warning';
+                                stockLevel = '库存偏低';
+                            }
+                            
+                            var imgHtml = '';
+                            if (goods.cover && goods.cover !== '' && goods.cover !== '/picture/default.jpg') {
+                                imgHtml = '<img src="' + goods.cover + '" class="goods-thumb" onerror="this.style.display=\'none\'">';
+                            } else {
+                                imgHtml = '<div class="goods-no-img">' + (goods.name ? goods.name.charAt(0) : '?') + '</div>';
+                            }
+                            
+                            html += '<tr>';
+                            html += '<td class="goods-name">' + (goods.name || '未知商品') + '</td>';
+                            html += '<td>' + imgHtml + '</td>';
+                            html += '<td>' + (goods.typeName || '未分类') + '</td>';
+                            html += '<td><span class="stock-badge ' + stockClass + '">' + goods.stock + ' 件 <small>(' + stockLevel + ')</small></span></td>';
+                            html += '<td>' + goods.price + '</td>';
+                            html += '<td><button class="btn btn-primary btn-edit-stock" onclick="editGoodsStock(' + goods.id + ')">编辑库存</button></td>';
+                            html += '</tr>';
+                        });
+                        $('#stockWarningBody').html(html);
+                        $('#warningCount').text(data.goodsList.length);
+                        $('#noData').hide();
+                    } else {
+                        $('#stockWarningBody').html('');
+                        $('#noData').show();
+                        $('#warningCount').text('0');
+                    }
+                }).fail(function() {
+                    $('#loadingData').hide();
+                    $('#stockWarningBody').html('');
+                    $('#noData').show();
+                    $('#warningCount').text('0');
+                });
+            });
+            
+            // 绑定设定阈值按钮事件
+            $(document).off('click', '#setThresholdBtn').on('click', '#setThresholdBtn', function() {
+                var threshold = $('#thresholdInput').val();
+                if (!threshold || threshold < 1) {
+                    alert('请输入有效的阈值（大于0的数字）');
+                    return;
+                }
+                $.post('/admin/stock/setThreshold', {threshold: threshold}, function(data) {
+                    if (data && data.success) {
+                        $('#currentThreshold').text(data.threshold);
+                        $('#warningCount').text(data.lowStockCount);
+                        alert('阈值已设置为 ' + data.threshold + ' 件！');
+                        loadStockWarningData();
+                    } else {
+                        alert(data.message || '设置失败');
+                    }
+                }).fail(function() {
+                    alert('设置阈值失败，请重试');
+                });
+            });
+            
+            // 回车键触发设定阈值
+            $(document).off('keypress', '#thresholdInput').on('keypress', '#thresholdInput', function(e) {
+                if (e.which === 13) {
+                    $('#setThresholdBtn').click();
+                }
+            });
+        }
+        
+        // 查看商品详情（已废弃，使用编辑弹窗代替）
+        function viewGoodsDetail(goodsId) {
+            // 使用编辑弹窗查看和修改商品
+            editGoodsStock(goodsId);
+        }
+        
+        // 编辑商品库存
+        function editGoodsStock(goodsId) {
+            console.log('[DEBUG] 编辑商品库存: ' + goodsId);
+            $.get('/admin/goods/detail', {goodsId: goodsId}, function(response) {
+                if (response) {
+                    $('#editGoodsId').val(response.id);
+                    $('#editGoodsName').val(response.name);
+                    $('#editGoodsPrice').val(response.price);
+                    $('#editGoodsStock').val(response.stock);
+                    $('#editGoodsDesc').val(response.intro || '');
+                    
+                    // 先加载商品类型
+                    $.get('/admin/types', function(types) {
+                        var typeSelect = $('#editGoodsType');
+                        typeSelect.empty();
+                        types.forEach(function(type) {
+                            var option = $('<option>').val(type.id).text(type.name);
+                            if (response.type_id === type.id) {
+                                option.attr('selected', 'selected');
+                            }
+                            typeSelect.append(option);
+                        });
+                    });
+                    
+                    // 设置现有图片路径
+                    $('#editExistingCover').val(response.cover || '/picture/default.jpg');
+                    $('#editExistingImage1').val(response.image1 || '/picture/default.jpg');
+                    $('#editExistingImage2').val(response.image2 || '/picture/default.jpg');
+                    
+                    // 显示图片预览
+                    var coverImg = $('#editCoverPreview');
+                    if (response.cover && response.cover !== '/picture/default.jpg') {
+                        coverImg.attr('src', response.cover);
+                        coverImg.show();
+                    } else {
+                        coverImg.hide();
+                    }
+                    var img1 = $('#editImage1Preview');
+                    if (response.image1 && response.image1 !== '/picture/default.jpg') {
+                        img1.attr('src', response.image1);
+                        img1.show();
+                    } else {
+                        img1.hide();
+                    }
+                    var img2 = $('#editImage2Preview');
+                    if (response.image2 && response.image2 !== '/picture/default.jpg') {
+                        img2.attr('src', response.image2);
+                        img2.show();
+                    } else {
+                        img2.hide();
+                    }
+                    
+                    $('#goodsEditModal').modal('show');
+                    
+                    // 聚焦到库存输入框
+                    setTimeout(function() {
+                        $('#editGoodsStock').focus();
+                        $('#editGoodsStock').select();
+                    }, 300);
+                }
+            }).fail(function() {
+                alert('获取商品信息失败');
+            });
+        }
+        
+        // 数值动画
+        function animateStatsValue(id, start, end, duration) {
+            var obj = document.getElementById(id);
+            if (!obj) return;
+            var startTime = performance.now();
+            var diff = end - start;
+            function update(currentTime) {
+                var elapsed = currentTime - startTime;
+                var progress = Math.min(elapsed / duration, 1);
+                progress = 1 - Math.pow(1 - progress, 3);
+                var current = Math.round(start + diff * progress);
+                obj.textContent = current.toLocaleString();
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            requestAnimationFrame(update);
+        }
+        
+        // 加载月度销售趋势
+        function loadMonthlyChart() {
+            $.get('/admin/statistics/monthly', function(data) {
+                if (data && data.success && statsCharts['monthlyChart']) {
+                    var option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: { type: 'cross', crossStyle: { color: '#999' } },
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            borderColor: '#667eea',
+                            borderWidth: 1,
+                            textStyle: { color: '#e2e8f0' }
+                        },
+                        legend: {
+                            data: ['订单数', '销售额(元)', '已完成'],
+                            textStyle: { color: '#a0aec0', fontSize: 12 },
+                            top: 10,
+                            icon: 'roundRect',
+                            itemWidth: 14,
+                            itemHeight: 8
+                        },
+                        grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                        xAxis: {
+                            type: 'category', data: data.months,
+                            axisLine: { lineStyle: { color: '#334155' } },
+                            axisLabel: { color: '#94a3b8', rotate: 30, fontSize: 11 },
+                            splitLine: { show: false }
+                        },
+                        yAxis: [
+                            {
+                                type: 'value', name: '订单数', min: 0,
+                                axisLabel: { color: '#94a3b8', fontSize: 11 },
+                                axisLine: { show: false },
+                                splitLine: { lineStyle: { color: '#1e293b', type: 'dashed' } }
+                            },
+                            {
+                                type: 'value', name: '销售额', min: 0,
+                                axisLabel: { color: '#94a3b8', fontSize: 11 },
+                                axisLine: { show: false },
+                                splitLine: { show: false }
+                            }
+                        ],
+                        series: [
+                            {
+                                name: '订单数', type: 'bar', data: data.orderCounts,
+                                itemStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: '#667eea' }, { offset: 1, color: '#764ba2' }
+                                    ]),
+                                    borderRadius: [6, 6, 0, 0],
+                                    shadowColor: 'rgba(102, 126, 234, 0.4)',
+                                    shadowBlur: 8
+                                },
+                                animationDuration: 1200, animationEasing: 'elasticOut',
+                                animationDelay: function(idx) { return idx * 80; }
+                            },
+                            {
+                                name: '销售额(元)', type: 'line', yAxisIndex: 1, data: data.salesAmounts,
+                                smooth: true,
+                                lineStyle: { color: '#f59e0b', width: 3, shadowColor: 'rgba(245,158,11,0.5)', shadowBlur: 8 },
+                                areaStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: 'rgba(245, 158, 11, 0.35)' },
+                                        { offset: 1, color: 'rgba(245, 158, 11, 0.02)' }
+                                    ])
+                                },
+                                symbol: 'diamond', symbolSize: 10,
+                                itemStyle: { color: '#f59e0b', borderColor: '#fff', borderWidth: 1, shadowColor: 'rgba(245,158,11,0.6)', shadowBlur: 6 },
+                                animationDuration: 1500, animationEasing: 'smoothOut'
+                            },
+                            {
+                                name: '已完成', type: 'bar', data: data.completedCounts,
+                                itemStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: '#34d399' }, { offset: 1, color: '#059669' }
+                                    ]),
+                                    borderRadius: [6, 6, 0, 0],
+                                    shadowColor: 'rgba(52, 211, 153, 0.3)',
+                                    shadowBlur: 6
+                                },
+                                animationDuration: 1200, animationEasing: 'elasticOut',
+                                animationDelay: function(idx) { return idx * 80 + 300; }
+                            }
+                        ]
+                    };
+                    statsCharts['monthlyChart'].setOption(option);
+                }
+            }).fail(function() {
+                console.log('[DEBUG] 月度趋势数据加载失败');
+            });
+        }
+        
+        // 加载订单状态分布
+        function loadOrderStatusChart() {
+            $.get('/admin/statistics/orderStatus', function(data) {
+                if (data && data.success && statsCharts['orderStatusChart']) {
+                    var option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'item', formatter: '{a}<br/>{b}: {c} ({d}%)',
+                            backgroundColor: 'rgba(26, 32, 46, 0.95)',
+                            borderColor: '#4a5568', textStyle: { color: '#fff' }
+                        },
+                        legend: { orient: 'vertical', left: 'left', textStyle: { color: '#fff' } },
+                        series: [{
+                            name: '订单状态', type: 'pie',
+                            radius: ['45%', '70%'], center: ['55%', '50%'],
+                            itemStyle: { borderRadius: 10, borderColor: '#1a202c', borderWidth: 2 },
+                            label: { show: false, position: 'center' },
+                            emphasis: { label: { show: true, fontSize: 24, fontWeight: 'bold', color: '#fff' } },
+                            labelLine: { show: false },
+                            data: [
+                                { value: data.counts[0], name: '待发货', itemStyle: { color: '#f59e0b' } },
+                                { value: data.counts[1], name: '已发货', itemStyle: { color: '#3b82f6' } },
+                                { value: data.counts[2], name: '已完成', itemStyle: { color: '#10b981' } }
+                            ],
+                            animationType: 'scale', animationEasing: 'elasticOut',
+                            animationDelay: function(idx) { return idx * 200; }
+                        }]
+                    };
+                    statsCharts['orderStatusChart'].setOption(option);
+                }
+            }).fail(function() {
+                console.log('[DEBUG] 订单状态数据加载失败');
+            });
+        }
+        
+        // 加载支付方式分布
+        function loadPaymentChart() {
+            $.get('/admin/statistics/payment', function(data) {
+                if (data && data.success && statsCharts['paymentChart']) {
+                    var option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'item', formatter: '{a}<br/>{b}: {c} ({d}%)',
+                            backgroundColor: 'rgba(26, 32, 46, 0.95)',
+                            borderColor: '#4a5568', textStyle: { color: '#fff' }
+                        },
+                        legend: { orient: 'vertical', left: 'left', textStyle: { color: '#fff' } },
+                        series: [{
+                            name: '支付方式', type: 'pie',
+                            radius: ['45%', '70%'], center: ['55%', '50%'],
+                            itemStyle: { borderRadius: 10, borderColor: '#1a202c', borderWidth: 2 },
+                            label: { show: false, position: 'center' },
+                            emphasis: { label: { show: true, fontSize: 24, fontWeight: 'bold', color: '#fff' } },
+                            labelLine: { show: false },
+                            data: [
+                                { value: data.counts[0], name: '微信', itemStyle: { color: '#10b981' } },
+                                { value: data.counts[1], name: '支付宝', itemStyle: { color: '#3b82f6' } }
+                            ],
+                            animationType: 'scale', animationEasing: 'elasticOut',
+                            animationDelay: function(idx) { return idx * 200; }
+                        }]
+                    };
+                    statsCharts['paymentChart'].setOption(option);
+                }
+            }).fail(function() {
+                console.log('[DEBUG] 支付方式数据加载失败');
+            });
+        }
+        
+        // 加载商品分类统计
+        function loadCategoryChart() {
+            $.get('/admin/statistics/goodsCategory', function(data) {
+                if (data && data.success && statsCharts['categoryChart']) {
+                    var colors = ['#667eea', '#764ba2', '#f59e0b', '#ec4899', '#10b981', '#3b82f6', '#8b5cf6', '#06b6d4'];
+                    var option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'axis', axisPointer: { type: 'shadow' },
+                            backgroundColor: 'rgba(26, 32, 46, 0.95)',
+                            borderColor: '#4a5568', textStyle: { color: '#fff' }
+                        },
+                        grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                        xAxis: {
+                            type: 'category', data: data.categoryNames,
+                            axisLine: { lineStyle: { color: '#4a5568' } },
+                            axisLabel: { color: '#a0aec0', interval: 0, rotate: 30 }
+                        },
+                        yAxis: {
+                            type: 'value',
+                            axisLabel: { color: '#a0aec0' },
+                            axisLine: { lineStyle: { color: '#4a5568' } },
+                            splitLine: { lineStyle: { color: '#2d3748' } }
+                        },
+                        series: [{
+                            type: 'bar',
+                            data: data.goodsCounts.map(function(value, index) {
+                                return {
+                                    value: value,
+                                    itemStyle: {
+                                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                            { offset: 0, color: colors[index % colors.length] },
+                                            { offset: 1, color: echarts.color.modifyAlpha(colors[index % colors.length], 0.5) }
+                                        ]),
+                                        borderRadius: [4, 4, 0, 0]
+                                    }
+                                };
+                            }),
+                            animationDuration: 1500, animationEasing: 'elasticOut',
+                            animationDelay: function(idx) { return idx * 100; }
+                        }]
+                    };
+                    statsCharts['categoryChart'].setOption(option);
+                }
+            }).fail(function() {
+                console.log('[DEBUG] 分类统计数据加载失败');
+            });
+        }
+        
+        // 加载TOP商品销售排行
+        function loadGlobeChart() {
+            $.get('/admin/statistics/topGoods', function(data) {
+                if (!data || !data.success || !statsCharts['globeChart']) return;
+                
+                var colors = ['#f59e0b', '#ec4899', '#667eea', '#10b981', '#3b82f6', '#8b5cf6', '#06b6d4', '#f97316'];
+                var option = {
+                    backgroundColor: 'transparent',
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: { type: 'shadow' },
+                        backgroundColor: 'rgba(26, 32, 46, 0.95)',
+                        borderColor: '#4a5568',
+                        textStyle: { color: '#fff' },
+                        formatter: function(params) {
+                            var p = params[0];
+                            return '<b>' + p.name + '</b><br/>' +
+                                   '销量: ' + p.value + ' 件<br/>' +
+                                   '销售额: ¥' + (data.salesAmounts ? data.salesAmounts[p.dataIndex] : 0);
+                        }
+                    },
+                    grid: { left: '3%', right: '8%', bottom: '3%', containLabel: true },
+                    xAxis: {
+                        type: 'value',
+                        axisLabel: { color: '#a0aec0' },
+                        axisLine: { lineStyle: { color: '#4a5568' } },
+                        splitLine: { lineStyle: { color: '#2d3748' } }
+                    },
+                    yAxis: {
+                        type: 'category',
+                        data: data.goodsNames || [],
+                        axisLabel: { color: '#a0aec0', fontSize: 12 },
+                        axisLine: { lineStyle: { color: '#4a5568' } },
+                        inverse: true
+                    },
+                    series: [{
+                        type: 'bar',
+                        data: (data.salesCounts || []).map(function(value, index) {
+                            return {
+                                value: value,
+                                itemStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                        { offset: 0, color: colors[index % colors.length] },
+                                        { offset: 1, color: echarts.color.modifyAlpha(colors[index % colors.length], 0.3) }
+                                    ]),
+                                    borderRadius: [0, 4, 4, 0]
+                                }
+                            };
+                        }),
+                        label: {
+                            show: true,
+                            position: 'right',
+                            color: '#a0aec0',
+                            formatter: '{c} 件'
+                        },
+                        animationDuration: 1500,
+                        animationEasing: 'elasticOut',
+                        animationDelay: function(idx) { return idx * 100; }
+                    }]
+                };
+                statsCharts['globeChart'].setOption(option);
+            }).fail(function() {
+                console.log('[DEBUG] TOP商品数据加载失败');
+            });
+        }
+        
+        // 加载订单流向分析（中国地图 + 飞线效果）
+        function loadFlightChart() {
+            // 中国地图数据需要额外加载，这里使用简化的散点+连线模拟
+            if (!statsCharts['flightChart']) return;
+            
+            var option = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: '订单流向示意',
+                    subtext: '数据来源：用户收货地址',
+                    textStyle: { color: '#a0aec0', fontSize: 14 },
+                    subtextStyle: { color: '#666', fontSize: 12 },
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(26, 32, 46, 0.95)',
+                    borderColor: '#4a5568',
+                    textStyle: { color: '#fff' }
+                },
+                xAxis: {
+                    type: 'value',
+                    show: false,
+                    min: 100,
+                    max: 125
+                },
+                yAxis: {
+                    type: 'value',
+                    show: false,
+                    min: 20,
+                    max: 45
+                },
+                series: [{
+                    type: 'lines',
+                    coordinateSystem: 'cartesian2d',
+                    polyline: true,
+                    data: [
+                        { coords: [[116.4, 39.9], [121.5, 31.2]] },
+                        { coords: [[116.4, 39.9], [113.3, 23.1]] },
+                        { coords: [[116.4, 39.9], [114.1, 22.5]] },
+                        { coords: [[116.4, 39.9], [120.2, 30.3]] },
+                        { coords: [[116.4, 39.9], [104.1, 30.6]] },
+                        { coords: [[116.4, 39.9], [114.3, 30.6]] },
+                        { coords: [[116.4, 39.9], [118.8, 32.1]] },
+                        { coords: [[116.4, 39.9], [108.9, 34.3]] },
+                        { coords: [[116.4, 39.9], [106.6, 29.6]] }
+                    ],
+                    lineStyle: {
+                        color: '#667eea',
+                        width: 1.5,
+                        opacity: 0.5,
+                        curveness: 0.2
+                    },
+                    effect: {
+                        show: true,
+                        period: 6,
+                        trailLength: 0.6,
+                        color: '#f59e0b',
+                        symbolSize: 4
+                    },
+                    animationDuration: 3000,
+                    animationEasing: 'linear'
+                }, {
+                    type: 'scatter',
+                    coordinateSystem: 'cartesian2d',
+                    data: [
+                        { value: [121.5, 31.2], name: '上海' },
+                        { value: [113.3, 23.1], name: '广州' },
+                        { value: [114.1, 22.5], name: '深圳' },
+                        { value: [120.2, 30.3], name: '杭州' },
+                        { value: [104.1, 30.6], name: '成都' },
+                        { value: [114.3, 30.6], name: '武汉' },
+                        { value: [118.8, 32.1], name: '南京' },
+                        { value: [108.9, 34.3], name: '西安' },
+                        { value: [106.6, 29.6], name: '重庆' }
+                    ],
+                    symbolSize: 10,
+                    itemStyle: { color: '#ec4899', opacity: 0.8 },
+                    label: { show: true, formatter: '{b}', color: '#a0aec0', fontSize: 11 }
+                }, {
+                    type: 'scatter',
+                    coordinateSystem: 'cartesian2d',
+                    data: [{ value: [116.4, 39.9], name: '北京（总部）' }],
+                    symbolSize: 16,
+                    itemStyle: { color: '#10b981', opacity: 1 },
+                    label: { show: true, formatter: '{b}', color: '#10b981', fontSize: 12, fontWeight: 'bold' }
+                }]
+            };
+            statsCharts['flightChart'].setOption(option);
+        }
+        // 显示成功消息
+        function showSuccessMessage(message) {
+            var msg = document.createElement('div');
+            msg.className = 'success-msg';
+            msg.textContent = message;
+            document.body.appendChild(msg);
+            setTimeout(function() { msg.remove(); }, 2000);
+        }
+        
+        // 显示错误消息
+        function showErrorMessage(message) {
+            var msg = document.createElement('div');
+            msg.className = 'error-msg';
+            msg.textContent = message;
+            document.body.appendChild(msg);
+            setTimeout(function() { msg.remove(); }, 2000);
+        }
+        
+        // 图片预览
+        function previewImage(fileInput, previewId) {
+            var file = fileInput.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var img = document.getElementById(previewId);
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // 显示添加分类弹窗
+        function showAddTypeModal() {
+            $('#addTypeName').val('');
+            $('#addTypeModal').modal('show');
+        }
+        
+        // 确认添加分类
+        $(document).on('click', '#confirmAddTypeBtn', function() {
+            var name = $('#addTypeName').val().trim();
+            if (!name) {
+                alert('请输入分类名称');
+                return;
+            }
+            
+            $.post('/admin/type/add', {name: name}, function(response) {
+                if (response.success) {
+                    showSuccessMessage('添加成功！');
+                    $('#addTypeModal').modal('hide');
+                    loadContent('/admin/type/list/fragment');
+                } else {
+                    showErrorMessage(response.message);
+                }
+            }).fail(function() {
+                showErrorMessage('添加失败');
+            });
+        });
+        
+        // 确认修改分类
+        $(document).on('click', '#confirmEditTypeBtn', function() {
+            var id = $('#editTypeId').val();
+            var name = $('#editTypeName').val().trim();
+            
+            if (!name) {
+                alert('请输入分类名称');
+                return;
+            }
+            
+            $.post('/admin/type/update', {id: id, name: name}, function(response) {
+                if (response.success) {
+                    showSuccessMessage('修改成功！');
+                    $('#editTypeModal').modal('hide');
+                    loadContent('/admin/type/list/fragment');
+                } else {
+                    showErrorMessage(response.message);
+                }
+            }).fail(function() {
+                showErrorMessage('修改失败');
+            });
+        });
+        
+        // ===== AI 在线客服功能 =====
+        function initAIChat() {
+            var chatDialog = document.getElementById('aiChatDialog');
+            var chatOverlay = document.getElementById('aiChatOverlay');
+            var chatMessages = document.getElementById('aiChatMessages');
+            var chatInput = document.getElementById('aiChatInput');
+            var chatSend = document.getElementById('aiChatSend');
+            var chatClose = document.getElementById('aiChatClose');
+            var aiAssistant = document.getElementById('aiAssistant');
+            
+            // 如果元素不存在则返回
+            if (!chatDialog || !chatInput || !chatSend) return;
+            
+            // 打开聊天对话框
+            function openChat() {
+                chatDialog.classList.add('open');
+                chatOverlay.style.display = 'block';
+                chatInput.focus();
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // 关闭聊天对话框
+            function closeChat() {
+                chatDialog.classList.remove('open');
+                chatOverlay.style.display = 'none';
+            }
+            
+            // 点击卡通人物打开对话框
+            if (aiAssistant) {
+                aiAssistant.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    openChat();
+                });
+            }
+            
+            // 点击遮罩层关闭
+            chatOverlay.addEventListener('click', closeChat);
+            
+            // 点击关闭按钮关闭
+            chatClose.addEventListener('click', closeChat);
+            
+            // 添加消息到聊天区域
+            function addMessage(type, text) {
+                var msgDiv = document.createElement('div');
+                msgDiv.className = 'ai-message';
+                if (type === 'user') {
+                    msgDiv.classList.add('ai-message-user');
+                }
+                
+                var avatar = document.createElement('div');
+                avatar.className = 'ai-message-avatar';
+                avatar.textContent = type === 'user' ? '👤' : '🧁';
+                
+                var content = document.createElement('div');
+                content.className = 'ai-message-content';
+                content.textContent = text;
+                
+                msgDiv.appendChild(avatar);
+                msgDiv.appendChild(content);
+                chatMessages.appendChild(msgDiv);
+                
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // 显示打字中指示器
+            function showTyping() {
+                var typingDiv = document.createElement('div');
+                typingDiv.className = 'ai-message ai-message-system ai-message-typing';
+                typingDiv.id = 'aiTypingIndicator';
+                
+                var avatar = document.createElement('div');
+                avatar.className = 'ai-message-avatar';
+                avatar.textContent = '🧁';
+                
+                var content = document.createElement('div');
+                content.className = 'ai-message-content';
+                for (var i = 0; i < 3; i++) {
+                    var dot = document.createElement('div');
+                    dot.className = 'ai-typing-dot';
+                    content.appendChild(dot);
+                }
+                
+                typingDiv.appendChild(avatar);
+                typingDiv.appendChild(content);
+                chatMessages.appendChild(typingDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // 移除打字中指示器
+            function hideTyping() {
+                var typing = document.getElementById('aiTypingIndicator');
+                if (typing) typing.remove();
+            }
+            
+            // 发送消息
+            function sendMessage() {
+                var message = chatInput.value.trim();
+                if (!message) return;
+                
+                // 清空输入
+                chatInput.value = '';
+                chatSend.disabled = true;
+                
+                // 添加用户消息
+                addMessage('user', message);
+                
+                // 显示打字中
+                showTyping();
+                
+                // 调用后端API
+                $.post('/admin/ai/chat', {message: message}, function(data) {
+                    hideTyping();
+                    chatSend.disabled = false;
+                    
+                    if (data && data.success) {
+                        // 消息逐字显示（打字机效果）
+                        var reply = data.reply || '抱歉，我没有理解您的问题。';
+                        typeWriterEffect(reply);
+                    } else {
+                        addMessage('system', data.reply || '抱歉，AI 客服暂时无法回复，请稍后再试。');
+                    }
+                }).fail(function() {
+                    hideTyping();
+                    chatSend.disabled = false;
+                    addMessage('system', '网络请求失败，请检查网络连接后重试。');
+                });
+            }
+            
+            // 打字机效果逐字显示
+            function typeWriterEffect(text) {
+                var msgDiv = document.createElement('div');
+                msgDiv.className = 'ai-message ai-message-system';
+                
+                var avatar = document.createElement('div');
+                avatar.className = 'ai-message-avatar';
+                avatar.textContent = '🧁';
+                
+                var content = document.createElement('div');
+                content.className = 'ai-message-content';
+                content.textContent = '';
+                
+                msgDiv.appendChild(avatar);
+                msgDiv.appendChild(content);
+                chatMessages.appendChild(msgDiv);
+                
+                var index = 0;
+                var speed = 25; // 打字速度（毫秒/字）
+                
+                function typeChar() {
+                    if (index < text.length) {
+                        content.textContent += text.charAt(index);
+                        index++;
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                        setTimeout(typeChar, speed);
+                    }
+                }
+                typeChar();
+            }
+            
+            // 发送按钮点击
+            chatSend.addEventListener('click', sendMessage);
+            
+            // 回车发送
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+        
+        // 页面加载完成后初始化 AI 客服
+        document.addEventListener('DOMContentLoaded', function() {
+            // 延迟初始化确保 DOM 完全加载
+            setTimeout(initAIChat, 500);
+        });
+    </script>
+    
+    <!-- ===== AI 在线客服聊天对话框 ===== -->
+    <!-- 遮罩层 -->
+    <div class="ai-chat-overlay" id="aiChatOverlay"></div>
+    
+    <!-- 聊天对话框 -->
+    <div class="ai-chat-dialog" id="aiChatDialog">
+        <!-- 头部 -->
+        <div class="ai-chat-header">
+            <div class="ai-chat-header-left">
+                <div class="ai-chat-header-avatar">🧁</div>
+                <div>
+                    <div class="ai-chat-header-name">小甜心 AI 客服</div>
+                    <div class="ai-chat-header-status">在线 · 随时为您服务</div>
+                </div>
+            </div>
+            <div class="ai-chat-close" id="aiChatClose">✕</div>
+        </div>
+        <!-- 消息列表 -->
+        <div class="ai-chat-messages" id="aiChatMessages">
+            <div class="ai-message ai-message-system">
+                <div class="ai-message-avatar">🧁</div>
+                <div class="ai-message-content">
+                    您好！我是蛋糕店 AI 客服「小甜心」✨ 
+                    
+我可以为您介绍本店的所有蛋糕商品、价格和库存情况，有什么想了解的吗？😊
+                </div>
+            </div>
+        </div>
+        <!-- 输入区域 -->
+        <div class="ai-chat-input-area">
+            <input type="text" class="ai-chat-input" id="aiChatInput" placeholder="输入您的问题..." maxlength="500">
+            <button class="ai-chat-send" id="aiChatSend">发送</button>
+        </div>
+    </div>
+</body>
+</html>

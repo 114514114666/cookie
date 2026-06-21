@@ -1,0 +1,688 @@
+<!-- page-title: Order Management -->
+<div id="orderListPanel">
+
+    <!-- ===== 页面标题 ===== -->
+    <div class="order-header">
+        <div class="order-header-left">
+            <h1 class="order-title">
+                <span th:if="${session.language == 'en'}">📋 Order Management</span>
+                <span th:unless="${session.language == 'en'}">📋 订单管理</span>
+            </h1>
+            <p class="order-subtitle">
+                <span th:if="${session.language == 'en'}">Manage all customer orders</span>
+                <span th:unless="${session.language == 'en'}">管理所有客户订单</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== 搜索栏 ===== -->
+    <div class="order-search-bar">
+        <form id="orderSearchForm" action="/admin/order/list" method="get">
+            <div class="search-row">
+                <div class="search-item">
+                    <span class="search-label">
+                        <span th:if="${session.language == 'en'}">🆔 Order ID</span>
+                        <span th:unless="${session.language == 'en'}">🆔 订单号</span>
+                    </span>
+                    <input type="text" name="orderId" th:value="${orderId}" class="search-input"
+                           th:placeholder="${session.language == 'en' ? 'Search order ID' : '订单号模糊查询'}" id="orderSearchOrderId">
+                </div>
+                <div class="search-item">
+                    <span class="search-label">
+                        <span th:if="${session.language == 'en'}">👤 Receiver</span>
+                        <span th:unless="${session.language == 'en'}">👤 收货人</span>
+                    </span>
+                    <input type="text" name="receiverName" th:value="${receiverName}" class="search-input"
+                           th:placeholder="${session.language == 'en' ? 'Search receiver' : '收货人精准查询'}" id="orderSearchName">
+                </div>
+                <div class="search-item">
+                    <span class="search-label">
+                        <span th:if="${session.language == 'en'}">📞 Phone</span>
+                        <span th:unless="${session.language == 'en'}">📞 手机号</span>
+                    </span>
+                    <input type="text" name="phone" th:value="${phone}" class="search-input"
+                           th:placeholder="${session.language == 'en' ? 'Search phone' : '手机号模糊查询'}" id="orderSearchPhone">
+                </div>
+                <button type="submit" class="btn-order-search">
+                    <span th:if="${session.language == 'en'}">🔍 Search</span>
+                    <span th:unless="${session.language == 'en'}">🔍 搜索</span>
+                </button>
+                <button type="button" class="btn-order-reset order-reset-btn">
+                    <span th:if="${session.language == 'en'}">↺ Reset</span>
+                    <span th:unless="${session.language == 'en'}">↺ 重置</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ===== 订单表格 ===== -->
+    <div class="order-table-wrap">
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th class="col-order-id">
+                        <span th:if="${session.language == 'en'}">Order ID</span>
+                        <span th:unless="${session.language == 'en'}">订单编号</span>
+                    </th>
+                    <th class="col-total">
+                        <span th:if="${session.language == 'en'}">Total</span>
+                        <span th:unless="${session.language == 'en'}">总金额</span>
+                    </th>
+                    <th class="col-qty">
+                        <span th:if="${session.language == 'en'}">Quantity</span>
+                        <span th:unless="${session.language == 'en'}">商品数量</span>
+                    </th>
+                    <th class="col-pay">
+                        <span th:if="${session.language == 'en'}">Payment</span>
+                        <span th:unless="${session.language == 'en'}">支付方式</span>
+                    </th>
+                    <th class="col-receiver">
+                        <span th:if="${session.language == 'en'}">Receiver</span>
+                        <span th:unless="${session.language == 'en'}">收货人</span>
+                    </th>
+                    <th class="col-phone">
+                        <span th:if="${session.language == 'en'}">Phone</span>
+                        <span th:unless="${session.language == 'en'}">联系电话</span>
+                    </th>
+                    <th class="col-status">
+                        <span th:if="${session.language == 'en'}">Status</span>
+                        <span th:unless="${session.language == 'en'}">订单状态</span>
+                    </th>
+                    <th class="col-time">
+                        <span th:if="${session.language == 'en'}">Time</span>
+                        <span th:unless="${session.language == 'en'}">下单时间</span>
+                    </th>
+                    <th class="col-rider">
+                        <span th:if="${session.language == 'en'}">Rider</span>
+                        <span th:unless="${session.language == 'en'}">骑手</span>
+                    </th>
+                    <th class="col-delivery">
+                        <span th:if="${session.language == 'en'}">Delivery</span>
+                        <span th:unless="${session.language == 'en'}">配送</span>
+                    </th>
+                    <th class="col-action">
+                        <span th:if="${session.language == 'en'}">Action</span>
+                        <span th:unless="${session.language == 'en'}">操作</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 空状态 -->
+                <tr th:if="${orderList == null || orderList.isEmpty()}">
+                    <td colspan="11">
+                        <div class="order-empty">
+                            <div class="order-empty-icon">📭</div>
+                            <div class="order-empty-text">
+                                <span th:if="${session.language == 'en'}">No orders</span>
+                                <span th:unless="${session.language == 'en'}">暂无订单</span>
+                            </div>
+                            <div class="order-empty-hint">
+                                <span th:if="${session.language == 'en'}">No customer orders yet</span>
+                                <span th:unless="${session.language == 'en'}">还没有客户下单</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <!-- 数据行 -->
+                <tr th:each="order : ${orderList}">
+                    <td class="col-order-id"><span class="order-id-text" th:text="${order.id}"></span></td>
+                    <td class="col-total"><span class="order-total-text" th:text="'¥' + ${order.total}"></span></td>
+                    <td class="col-qty" th:text="${order.amount}"></td>
+                    <td class="col-pay">
+                        <span th:if="${order.paytype == 1}" class="pay-badge pay-wx">
+                            <span th:if="${session.language == 'en'}">WeChat</span>
+                            <span th:unless="${session.language == 'en'}">微信支付</span>
+                        </span>
+                        <span th:if="${order.paytype == 2}" class="pay-badge pay-ali">
+                            <span th:if="${session.language == 'en'}">Alipay</span>
+                            <span th:unless="${session.language == 'en'}">支付宝</span>
+                        </span>
+                        <span th:if="${order.paytype == 3}" class="pay-badge pay-cod">
+                            <span th:if="${session.language == 'en'}">COD</span>
+                            <span th:unless="${session.language == 'en'}">货到付款</span>
+                        </span>
+                    </td>
+                    <td class="col-receiver" th:text="${order.name}"></td>
+                    <td class="col-phone" th:text="${order.phone}"></td>
+                    <td class="col-status">
+                        <span th:if="${order.status == 1}" class="status-badge status-unpaid">
+                            <span th:if="${session.language == 'en'}">Unpaid</span>
+                            <span th:unless="${session.language == 'en'}">未付款</span>
+                        </span>
+                        <span th:if="${order.status == 2}" class="status-badge status-paid">
+                            <span th:if="${session.language == 'en'}">Paid</span>
+                            <span th:unless="${session.language == 'en'}">未发货</span>
+                        </span>
+                        <span th:if="${order.status == 3}" class="status-badge status-shipped">
+                            <span th:if="${session.language == 'en'}">Shipped</span>
+                            <span th:unless="${session.language == 'en'}">已发货</span>
+                        </span>
+                        <span th:if="${order.status == 4}" class="status-badge status-completed">
+                            <span th:if="${session.language == 'en'}">Completed</span>
+                            <span th:unless="${session.language == 'en'}">已完成</span>
+                        </span>
+                    </td>
+                    <td class="col-time"><span class="order-time" th:text="${order.datetime}"></span></td>
+                    <td class="col-rider">
+                        <span th:if="${order.riderName != null}" class="rider-tag" th:text="${order.riderName}"></span>
+                        <span th:unless="${order.riderName != null}" class="rider-empty">
+                            <span th:if="${session.language == 'en'}">—</span>
+                            <span th:unless="${session.language == 'en'}">未分配</span>
+                        </span>
+                    </td>
+                    <td class="col-delivery">
+                        <span th:if="${order.deliveryStatus != null and order.deliveryStatus == 1}" class="delivery-badge delivery-in-progress">
+                            <span th:if="${session.language == 'en'}">Delivering</span>
+                            <span th:unless="${session.language == 'en'}">配送中</span>
+                        </span>
+                        <span th:if="${order.deliveryStatus != null and order.deliveryStatus == 2}" class="delivery-badge delivery-done">
+                            <span th:if="${session.language == 'en'}">Delivered</span>
+                            <span th:unless="${session.language == 'en'}">已送达</span>
+                        </span>
+                        <span th:if="${order.deliveryStatus == null or order.deliveryStatus == 0}" class="delivery-badge delivery-pending">
+                            <span th:if="${session.language == 'en'}">Pending</span>
+                            <span th:unless="${session.language == 'en'}">未配送</span>
+                        </span>
+                        <div th:if="${order.deliveryTime != null}" class="delivery-time-text" th:text="${order.deliveryTime}"></div>
+                    </td>
+                    <td class="col-action">
+                        <div class="action-btns">
+                            <!-- 设置佣金按钮 - 仅已付款(2)状态显示 -->
+                            <button th:if="${order.status == 2}" class="btn-order-action btn-commission commission-btn" th:data-order-id="${order.id}">
+                                <span th:if="${session.language == 'en'}">Commission</span>
+                                <span th:unless="${session.language == 'en'}">设置佣金</span>
+                            </button>
+                            <!-- 详情按钮 - 所有订单都显示 -->
+                            <button class="btn-order-action btn-detail order-detail-btn" th:data-order-id="${order.id}">
+                                <span th:if="${session.language == 'en'}">Detail</span>
+                                <span th:unless="${session.language == 'en'}">详情</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== 分页 ===== -->
+    <div class="order-pagination" th:if="${orderList != null && !orderList.isEmpty()}">
+        <div class="page-info">
+            <span th:if="${session.language == 'en'}">
+                Total <b th:text="${totalCount}">0</b> records · <b th:text="${totalPages}">0</b> pages · Page <b th:text="${currentPage}">1</b>
+            </span>
+            <span th:unless="${session.language == 'en'}">
+                共 <b th:text="${totalCount}">0</b> 条 · <b th:text="${totalPages}">0</b> 页 · 第 <b th:text="${currentPage}">1</b> 页
+            </span>
+        </div>
+        <div class="page-btns">
+            <!-- 首页 -->
+            <a th:if="${currentPage > 1}" class="page-btn pagination-ajax"
+               th:href="@{/admin/order/list/fragment(page=1, receiverName=${receiverName}, orderId=${orderId}, phone=${phone})}">
+                <span th:if="${session.language == 'en'}">« First</span>
+                <span th:unless="${session.language == 'en'}">« 首页</span>
+            </a>
+            <span th:if="${currentPage <= 1}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">« First</span>
+                <span th:unless="${session.language == 'en'}">« 首页</span>
+            </span>
+            <!-- 上一页 -->
+            <a th:if="${currentPage > 1}" class="page-btn pagination-ajax"
+               th:href="@{/admin/order/list/fragment(page=${currentPage - 1}, receiverName=${receiverName}, orderId=${orderId}, phone=${phone})}">
+                <span th:if="${session.language == 'en'}">‹ Prev</span>
+                <span th:unless="${session.language == 'en'}">‹ 上一页</span>
+            </a>
+            <span th:if="${currentPage <= 1}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">‹ Prev</span>
+                <span th:unless="${session.language == 'en'}">‹ 上一页</span>
+            </span>
+            <!-- 页码数字 -->
+            <span class="page-btn current" th:text="${currentPage}">1</span>
+            <!-- 下一页 -->
+            <a th:if="${currentPage < totalPages}" class="page-btn pagination-ajax"
+               th:href="@{/admin/order/list/fragment(page=${currentPage + 1}, receiverName=${receiverName}, orderId=${orderId}, phone=${phone})}">
+                <span th:if="${session.language == 'en'}">Next ›</span>
+                <span th:unless="${session.language == 'en'}">下一页 ›</span>
+            </a>
+            <span th:if="${currentPage >= totalPages}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">Next ›</span>
+                <span th:unless="${session.language == 'en'}">下一页 ›</span>
+            </span>
+            <!-- 尾页 -->
+            <a th:if="${currentPage < totalPages}" class="page-btn pagination-ajax"
+               th:href="@{/admin/order/list/fragment(page=${totalPages}, receiverName=${receiverName}, orderId=${orderId}, phone=${phone})}">
+                <span th:if="${session.language == 'en'}">Last »</span>
+                <span th:unless="${session.language == 'en'}">尾页 »</span>
+            </a>
+            <span th:if="${currentPage >= totalPages}" class="page-btn disabled">
+                <span th:if="${session.language == 'en'}">Last »</span>
+                <span th:unless="${session.language == 'en'}">尾页 »</span>
+            </span>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== 订单管理页面样式 - 干净简洁风格 ===== */
+#orderListPanel {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* 标题 */
+.order-header {
+    margin-bottom: 20px;
+}
+.order-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-topbar-title, #2c3e50);
+    margin: 0 0 4px 0;
+}
+.order-subtitle {
+    font-size: 13px;
+    color: var(--text-submenu, #718096);
+    margin: 0;
+}
+
+/* 搜索栏 */
+.order-search-bar {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.order-search-bar .search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.order-search-bar .search-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.order-search-bar .search-label {
+    font-size: 13px;
+    color: var(--text-submenu, #718096);
+    white-space: nowrap;
+}
+.order-search-bar .search-input {
+    padding: 7px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #333;
+    background: #f8fafc;
+    width: 130px;
+    outline: none;
+    transition: all 0.2s;
+}
+.order-search-bar .search-input:focus {
+    border-color: var(--accent-color, #3498db);
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+    background: #fff;
+}
+
+/* 搜索/重置按钮 */
+.btn-order-search {
+    padding: 7px 18px;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-order-search:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(52,152,219,0.3);
+}
+.btn-order-reset {
+    padding: 7px 18px;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-order-reset:hover {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+/* 表格容器 */
+.order-table-wrap {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+/* 表格 */
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.order-table thead {
+    background: #f8fafc;
+}
+.order-table th {
+    padding: 12px 14px;
+    text-align: left;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+.order-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+    vertical-align: middle;
+}
+.order-table tbody tr:hover {
+    background: #f8fafc;
+}
+.order-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* 列宽 */
+.col-order-id { width: 110px; }
+.col-total { width: 90px; }
+.col-qty { width: 80px; }
+.col-pay { width: 100px; }
+.col-receiver { width: 90px; }
+.col-phone { width: 120px; }
+.col-status { width: 100px; }
+.col-time { width: 160px; }
+.col-action { width: 180px; }
+.col-rider { width: 90px; }
+.col-delivery { width: 150px; }
+
+/* 骑手标签 */
+.rider-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+.rider-empty {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* 配送状态标签 */
+.delivery-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.delivery-pending {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+.delivery-in-progress {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+.delivery-done {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+.delivery-time-text {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+    font-family: 'Consolas', 'Courier New', monospace;
+}
+
+/* 订单编号 */
+.order-id-text {
+    color: #3498db;
+    font-weight: 600;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+}
+
+/* 总金额 */
+.order-total-text {
+    color: #f59e0b;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* 下单时间 */
+.order-time {
+    color: #64748b;
+    font-size: 12px;
+    font-family: 'Consolas', 'Courier New', monospace;
+}
+
+/* 支付方式标签 */
+.pay-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+.pay-wx {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+.pay-ali {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+.pay-cod {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+/* 订单状态标签 */
+.status-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+.status-unpaid {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+.status-paid {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+.status-shipped {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+.status-completed {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+/* 操作按钮组 */
+.action-btns {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+/* 操作按钮 */
+.btn-order-action {
+    padding: 5px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-order-action:hover {
+    transform: translateY(-1px);
+}
+.btn-ship {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+}
+.btn-ship:hover {
+    box-shadow: 0 3px 8px rgba(245,158,11,0.3);
+}
+.btn-complete {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+}
+.btn-complete:hover {
+    box-shadow: 0 3px 8px rgba(16,185,129,0.3);
+}
+.btn-detail {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+}
+.btn-detail:hover {
+    box-shadow: 0 3px 8px rgba(52,152,219,0.3);
+}
+/* ===== 佣金设置按钮 - 金色主题 ===== */
+.btn-commission {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+}
+.btn-commission:hover {
+    box-shadow: 0 3px 8px rgba(245,158,11,0.3);
+}
+
+/* 空状态 */
+.order-empty {
+    text-align: center;
+    padding: 60px 20px;
+}
+.order-empty-icon { font-size: 48px; margin-bottom: 12px; }
+.order-empty-text { font-size: 16px; color: #94a3b8; margin-bottom: 6px; }
+.order-empty-hint { font-size: 13px; color: #cbd5e1; }
+
+/* 分页 */
+.order-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding: 14px 20px;
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.order-pagination .page-info {
+    font-size: 13px;
+    color: #64748b;
+}
+.order-pagination .page-info b {
+    color: #1e293b;
+    font-weight: 600;
+}
+.order-pagination .page-btns {
+    display: flex;
+    gap: 4px;
+}
+.order-pagination .page-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #475569;
+    text-decoration: none;
+    transition: all 0.2s;
+    background: #fff;
+    cursor: pointer;
+}
+.order-pagination .page-btn:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #1e293b;
+}
+.order-pagination .page-btn.current {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+    border-color: transparent;
+    font-weight: 600;
+}
+.order-pagination .page-btn.disabled {
+    background: #f8fafc;
+    color: #cbd5e1;
+    border-color: #f1f5f9;
+    cursor: not-allowed;
+}
+
+/* 暗色模式适配 */
+body.dark-mode #orderListPanel .order-title { color: #fff; }
+body.dark-mode .order-search-bar { background: #1e293b; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+body.dark-mode .order-search-bar .search-input { background: #334155; border-color: #475569; color: #e2e8f0; }
+body.dark-mode .order-search-bar .search-input:focus { border-color: #667eea; background: #1e293b; }
+body.dark-mode .btn-order-reset { background: #334155; color: #94a3b8; border-color: #475569; }
+body.dark-mode .btn-order-reset:hover { background: #475569; color: #e2e8f0; }
+body.dark-mode .order-table-wrap { background: #1e293b; }
+body.dark-mode .order-table thead { background: #0f172a; }
+body.dark-mode .order-table th { color: #94a3b8; border-color: #334155; }
+body.dark-mode .order-table td { border-color: #1e293b; color: #e2e8f0; }
+body.dark-mode .order-table tbody tr:hover { background: #0f172a; }
+body.dark-mode .order-id-text { color: #60a5fa; }
+body.dark-mode .order-total-text { color: #fbbf24; }
+body.dark-mode .order-time { color: #94a3b8; }
+body.dark-mode .order-empty-text { color: #64748b; }
+body.dark-mode .order-empty-hint { color: #475569; }
+body.dark-mode .order-pagination { background: #1e293b; }
+body.dark-mode .order-pagination .page-btn { background: #334155; border-color: #475569; color: #94a3b8; }
+body.dark-mode .order-pagination .page-btn:hover { background: #475569; color: #e2e8f0; }
+body.dark-mode .order-pagination .page-btn.current { background: linear-gradient(135deg, #667eea, #764ba2); }
+body.dark-mode .order-pagination .page-btn.disabled { background: #0f172a; color: #334155; border-color: #1e293b; }
+body.dark-mode .rider-tag { background: #78350f; color: #fbbf24; }
+body.dark-mode .delivery-pending { background: #1e293b; color: #94a3b8; border-color: #334155; }
+body.dark-mode .delivery-in-progress { background: #78350f; color: #fbbf24; border-color: #92400e; }
+body.dark-mode .delivery-done { background: #064e3b; color: #6ee7b7; border-color: #065f46; }
+body.dark-mode .delivery-time-text { color: #64748b; }
+
+@media (max-width: 768px) {
+    .col-qty, .col-pay, .col-receiver, .col-phone { display: none; }
+    .order-search-bar .search-input { width: 110px; }
+    .order-pagination { flex-direction: column; align-items: flex-start; }
+    .action-btns { flex-direction: column; gap: 4px; }
+}
+</style>

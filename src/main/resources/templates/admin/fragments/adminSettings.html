@@ -1,0 +1,540 @@
+<!-- page-title: Settings -->
+<div id="adminSettingsPanel">
+    <!-- 标题 -->
+    <div class="panel-header">
+        <h1 class="panel-title">
+            <span th:if="${session.language == 'en'}">⚙️ Settings</span>
+            <span th:unless="${session.language == 'en'}">⚙️ 管理员设置</span>
+        </h1>
+        <p class="panel-subtitle">
+            <span th:if="${session.language == 'en'}">System appearance, language and account security settings</span>
+            <span th:unless="${session.language == 'en'}">系统外观、语言和账户安全设置</span>
+        </p>
+    </div>
+
+    <div class="settings-container">
+        <!-- 外观设置 -->
+        <div class="settings-card">
+            <div class="settings-icon">🌓</div>
+            <div class="settings-info">
+                <div class="settings-title">
+                    <span th:if="${session.language == 'en'}">Dark Mode</span>
+                    <span th:unless="${session.language == 'en'}">夜间模式</span>
+                </div>
+                <div class="settings-desc">
+                    <span th:if="${session.language == 'en'}">Switch to dark theme for comfortable viewing at night</span>
+                    <span th:unless="${session.language == 'en'}">开启后系统将切换为深色主题，减少眼睛疲劳</span>
+                </div>
+            </div>
+            <div class="settings-action">
+                <label class="switch">
+                    <input type="checkbox" id="darkModeToggle" th:checked="${darkMode}">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 语言设置 -->
+        <div class="settings-card">
+            <div class="settings-icon">🌐</div>
+            <div class="settings-info">
+                <div class="settings-title">
+                    <span th:if="${session.language == 'en'}">Language</span>
+                    <span th:unless="${session.language == 'en'}">界面语言</span>
+                </div>
+                <div class="settings-desc">
+                    <span th:if="${session.language == 'en'}">Select your preferred display language</span>
+                    <span th:unless="${session.language == 'en'}">选择您偏好的系统显示语言</span>
+                </div>
+            </div>
+            <div class="settings-action">
+                <select id="langSelect" class="lang-select">
+                    <option value="zh" th:selected="${currentLang == 'zh'}">中文</option>
+                    <option value="en" th:selected="${currentLang == 'en'}">English</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 修改密码 -->
+        <div class="settings-card">
+            <div class="settings-icon">🔑</div>
+            <div class="settings-info">
+                <div class="settings-title">
+                    <span th:if="${session.language == 'en'}">Change Password</span>
+                    <span th:unless="${session.language == 'en'}">修改密码</span>
+                </div>
+                <div class="settings-desc">
+                    <span th:if="${session.language == 'en'}">Regularly change your password to ensure account security</span>
+                    <span th:unless="${session.language == 'en'}">定期更改密码以保证账户安全</span>
+                </div>
+            </div>
+            <div class="settings-action">
+                <button class="btn btn-primary btn-password" onclick="document.getElementById('passwordModal').style.display='flex'">
+                    <span th:if="${session.language == 'en'}">Change Password</span>
+                    <span th:unless="${session.language == 'en'}">修改密码</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 修改密码弹窗 -->
+    <div id="passwordModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-card-header">
+                <span class="modal-card-title">
+                    🔐 <span th:if="${session.language == 'en'}">Change Password</span>
+                    <span th:unless="${session.language == 'en'}">修改密码</span>
+                </span>
+                <button class="modal-close" onclick="document.getElementById('passwordModal').style.display='none'">&times;</button>
+            </div>
+            <div class="modal-card-body">
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <span th:if="${session.language == 'en'}">Old Password</span>
+                            <span th:unless="${session.language == 'en'}">原密码</span>
+                        </label>
+                        <input type="password" name="oldPassword" class="form-input" 
+                            th:placeholder="${session.language == 'en' ? 'Enter old password' : '请输入原密码'}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <span th:if="${session.language == 'en'}">New Password</span>
+                            <span th:unless="${session.language == 'en'}">新密码</span>
+                        </label>
+                        <input type="password" name="newPassword" class="form-input" 
+                            th:placeholder="${session.language == 'en' ? 'Enter new password' : '请输入新密码'}">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-card-footer">
+                <button class="btn btn-secondary" onclick="document.getElementById('passwordModal').style.display='none'">
+                    <span th:if="${session.language == 'en'}">Cancel</span>
+                    <span th:unless="${session.language == 'en'}">取消</span>
+                </button>
+                <button id="confirmPasswordBtn" class="btn btn-primary">
+                    <span th:if="${session.language == 'en'}">Confirm</span>
+                    <span th:unless="${session.language == 'en'}">确认修改</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ==================== 管理员设置面板 ==================== */
+    #adminSettingsPanel {
+        padding: 20px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .panel-header {
+        margin-bottom: 24px;
+    }
+
+    .panel-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-topbar-title, #2c3e50);
+        margin: 0 0 4px 0;
+    }
+
+    .panel-subtitle {
+        font-size: 13px;
+        color: var(--text-submenu, #718096);
+        margin: 0;
+    }
+
+    .settings-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .settings-card {
+        background: var(--bg-topbar, #fff);
+        border-radius: 12px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        transition: all 0.2s ease;
+    }
+
+    .settings-card:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transform: translateY(-1px);
+    }
+
+    .settings-icon {
+        font-size: 24px;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0f4ff;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .settings-info {
+        flex: 1;
+    }
+
+    .settings-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-topbar-title, #2c3e50);
+        margin-bottom: 2px;
+    }
+
+    .settings-desc {
+        font-size: 12px;
+        color: var(--text-submenu, #718096);
+    }
+
+    .settings-action {
+        flex-shrink: 0;
+    }
+
+    /* 开关按钮 */
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 48px;
+        height: 26px;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #e2e8f0;
+        transition: .3s;
+        border-radius: 26px;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .3s;
+        border-radius: 50%;
+    }
+
+    input:checked + .slider {
+        background: var(--accent-color, #3498db);
+    }
+
+    input:checked + .slider:before {
+        transform: translateX(22px);
+    }
+
+    /* 语言选择 */
+    .lang-select {
+        padding: 7px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        color: var(--text-topbar-title, #2c3e50);
+        font-size: 13px;
+        cursor: pointer;
+        outline: none;
+        background: #f8fafc;
+        transition: all 0.2s;
+    }
+
+    .lang-select:focus {
+        border-color: var(--accent-color, #3498db);
+        box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+    }
+
+    .lang-select option {
+        background: #fff;
+        color: #333;
+    }
+
+    /* 按钮 */
+    .btn {
+        padding: 8px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: #fff;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(52,152,219,0.3);
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    /* 弹窗样式 */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-card {
+        background: var(--bg-topbar, #fff);
+        border-radius: 12px;
+        width: 90%;
+        max-width: 440px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        overflow: hidden;
+    }
+
+    .modal-card-header {
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-card-title {
+        color: var(--text-topbar-title, #2c3e50);
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--text-submenu, #718096);
+        font-size: 24px;
+        cursor: pointer;
+        line-height: 1;
+        transition: color 0.2s;
+        padding: 0;
+    }
+
+    .modal-close:hover {
+        color: var(--text-topbar-title, #2c3e50);
+    }
+
+    .modal-card-body {
+        padding: 20px;
+    }
+
+    .modal-card-footer {
+        padding: 14px 20px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 13px;
+        color: var(--text-topbar-title, #2c3e50);
+        margin-bottom: 6px;
+        font-weight: 500;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        color: var(--text-topbar-title, #2c3e50);
+        font-size: 13px;
+        outline: none;
+        background: #f8fafc;
+        box-sizing: border-box;
+        transition: all 0.2s;
+    }
+
+    .form-input:focus {
+        border-color: var(--accent-color, #3498db);
+        box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+        background: #fff;
+    }
+
+    /* ===== 暗色模式 ===== */
+    body.dark-mode #adminSettingsPanel .panel-title { color: #fff; }
+    body.dark-mode .settings-card { background: #1e293b; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+    body.dark-mode .settings-icon { background: #334155; }
+    body.dark-mode .settings-title { color: #fff; }
+    body.dark-mode .settings-desc { color: #94a3b8; }
+    body.dark-mode .slider { background-color: #475569; }
+    body.dark-mode .lang-select { background: #334155; border-color: #475569; color: #e2e8f0; }
+    body.dark-mode .lang-select:focus { border-color: #667eea; }
+    body.dark-mode .lang-select option { background: #1e293b; color: #e2e8f0; }
+    body.dark-mode .btn-secondary { background: #334155; color: #94a3b8; border-color: #475569; }
+    body.dark-mode .btn-secondary:hover { background: #475569; color: #e2e8f0; }
+    body.dark-mode .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); }
+    body.dark-mode .modal-card { background: #1e293b; }
+    body.dark-mode .modal-card-header { border-color: #334155; }
+    body.dark-mode .modal-card-title { color: #fff; }
+    body.dark-mode .modal-close { color: #94a3b8; }
+    body.dark-mode .modal-close:hover { color: #fff; }
+    body.dark-mode .modal-card-footer { border-color: #334155; }
+    body.dark-mode .form-label { color: #e2e8f0; }
+    body.dark-mode .form-input { background: #334155; border-color: #475569; color: #e2e8f0; }
+    body.dark-mode .form-input:focus { border-color: #667eea; background: #1e293b; }
+
+    @media (max-width: 600px) {
+        .settings-card { flex-wrap: wrap; }
+        .settings-action { width: 100%; display: flex; justify-content: flex-end; }
+    }
+</style>
+
+<script>
+    // 夜间模式切换
+    function initDarkModeToggle() {
+        var toggle = document.getElementById('darkModeToggle');
+        if (toggle) {
+            toggle.addEventListener('change', function() {
+                var enabled = this.checked;
+                $.post('/admin/darkmode/switch', {enabled: enabled}, function(data) {
+                    if (data && data.success) {
+                        showSuccessMessage(data.message);
+                        if (enabled) {
+                            document.body.classList.add('dark-mode');
+                        } else {
+                            document.body.classList.remove('dark-mode');
+                        }
+                    } else {
+                        showErrorMessage(data.message || '切换失败');
+                    }
+                }).fail(function() {
+                    showErrorMessage('切换夜间模式失败');
+                });
+            });
+        }
+    }
+
+    // 语言切换
+    function initLangSelect() {
+        var select = document.getElementById('langSelect');
+        if (select) {
+            select.addEventListener('change', function() {
+                var lang = this.value;
+                $.post('/admin/language/switch', {lang: lang}, function(data) {
+                    if (data && data.success) {
+                        showSuccessMessage(data.message);
+                    } else {
+                        showErrorMessage(data.message || '切换失败');
+                    }
+                }).fail(function() {
+                    showErrorMessage('切换语言失败');
+                });
+            });
+        }
+    }
+
+    // 提交密码修改
+    function submitPasswordChange() {
+        var oldPassword = document.querySelector('#passwordModal input[name="oldPassword"]').value;
+        var newPassword = document.querySelector('#passwordModal input[name="newPassword"]').value;
+
+        if (!oldPassword.trim()) {
+            showErrorMessage('请输入原密码');
+            return;
+        }
+        if (!newPassword.trim()) {
+            showErrorMessage('请输入新密码');
+            return;
+        }
+
+        $.post('/admin/password/change', {
+            oldPassword: oldPassword,
+            newPassword: newPassword
+        }, function(data) {
+            if (data && data.success) {
+                showSuccessMessage(data.message);
+                document.getElementById('passwordModal').style.display = 'none';
+                document.getElementById('passwordForm').reset();
+            } else {
+                showErrorMessage(data.message || '修改失败');
+            }
+        }).fail(function() {
+            showErrorMessage('修改密码失败');
+        });
+    }
+
+    // 消息提示函数（与主页面共用）
+    function showSuccessMessage(msg) {
+        var toast = document.createElement('div');
+        toast.style.cssText = 'position:fixed;top:20px;right:20px;padding:12px 24px;background:#10b981;color:#fff;border-radius:8px;z-index:100000;box-shadow:0 4px 20px rgba(0,0,0,0.3);font-size:14px;animation:slideIn 0.3s ease;';
+        toast.textContent = '✓ ' + msg;
+        document.body.appendChild(toast);
+        setTimeout(function() { toast.remove(); }, 2500);
+    }
+
+    function showErrorMessage(msg) {
+        var toast = document.createElement('div');
+        toast.style.cssText = 'position:fixed;top:20px;right:20px;padding:12px 24px;background:#ef4444;color:#fff;border-radius:8px;z-index:100000;box-shadow:0 4px 20px rgba(0,0,0,0.3);font-size:14px;animation:slideIn 0.3s ease;';
+        toast.textContent = '✗ ' + msg;
+        document.body.appendChild(toast);
+        setTimeout(function() { toast.remove(); }, 2500);
+    }
+
+    // 页面初始化
+    function initSettingsPage() {
+        initDarkModeToggle();
+        initLangSelect();
+    }
+
+    // 添加动画样式
+    if (!document.getElementById('toastAnimStyle')) {
+        var style = document.createElement('style');
+        style.id = 'toastAnimStyle';
+        style.textContent = '@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }';
+        document.head.appendChild(style);
+    }
+
+    // 页面加载后自动初始化
+    document.addEventListener('DOMContentLoaded', initSettingsPage);
+</script>

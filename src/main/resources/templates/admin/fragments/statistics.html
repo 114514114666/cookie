@@ -1,0 +1,576 @@
+<!-- page-title: Statistics -->
+<div id="statisticsPanel">
+    <!-- 背景粒子装饰 -->
+    <div class="stats-particles">
+        <div class="particle p1"></div>
+        <div class="particle p2"></div>
+        <div class="particle p3"></div>
+        <div class="particle p4"></div>
+        <div class="particle p5"></div>
+        <div class="particle p6"></div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="stats-header fade-slide-down">
+        <h1 class="stats-title">
+            <span class="title-icon">📊</span>
+            <span class="title-text">
+                <span th:if="${session.language == 'en'}">Data Intelligence Center</span>
+                <span th:unless="${session.language == 'en'}">数据智能中心</span>
+            </span>
+            <span class="title-glow"></span>
+        </h1>
+        <p class="stats-subtitle">
+            <span class="subtitle-dot"></span>
+            <span th:if="${session.language == 'en'}">Real-time monitoring & analysis · Live insights</span>
+            <span th:unless="${session.language == 'en'}">实时监控与分析 · 洞见数据价值</span>
+        </p>
+    </div>
+
+    <!-- 概览卡片 -->
+    <div class="overview-cards">
+        <div class="stat-card card-blue fade-slide-up" style="animation-delay:0.05s">
+            <div class="card-bg-glow"></div>
+            <div class="card-icon-wrap"><span class="card-emoji">👥</span></div>
+            <div class="card-content">
+                <div class="card-value" id="userCount">0</div>
+                <div class="card-label">
+                    <span th:if="${session.language == 'en'}">Total Users</span>
+                    <span th:unless="${session.language == 'en'}">用户总数</span>
+                </div>
+            </div>
+            <div class="card-trend"><span class="trend-arrow">↗</span> <span class="trend-text" th:if="${session.language == 'en'}">Active</span><span class="trend-text" th:unless="${session.language == 'en'}">活跃</span></div>
+        </div>
+        <div class="stat-card card-green fade-slide-up" style="animation-delay:0.10s">
+            <div class="card-bg-glow"></div>
+            <div class="card-icon-wrap"><span class="card-emoji">📦</span></div>
+            <div class="card-content">
+                <div class="card-value" id="goodsCount">0</div>
+                <div class="card-label">
+                    <span th:if="${session.language == 'en'}">Total Products</span>
+                    <span th:unless="${session.language == 'en'}">商品总数</span>
+                </div>
+            </div>
+            <div class="card-trend"><span class="trend-arrow">↗</span> <span class="trend-text" th:if="${session.language == 'en'}">Available</span><span class="trend-text" th:unless="${session.language == 'en'}">在售</span></div>
+        </div>
+        <div class="stat-card card-purple fade-slide-up" style="animation-delay:0.15s">
+            <div class="card-bg-glow"></div>
+            <div class="card-icon-wrap"><span class="card-emoji">📋</span></div>
+            <div class="card-content">
+                <div class="card-value" id="orderCount">0</div>
+                <div class="card-label">
+                    <span th:if="${session.language == 'en'}">Total Orders</span>
+                    <span th:unless="${session.language == 'en'}">订单总数</span>
+                </div>
+            </div>
+            <div class="card-trend"><span class="trend-arrow">↗</span> <span class="trend-text" th:if="${session.language == 'en'}">Processed</span><span class="trend-text" th:unless="${session.language == 'en'}">已处理</span></div>
+        </div>
+        <div class="stat-card card-orange fade-slide-up" style="animation-delay:0.20s">
+            <div class="card-bg-glow"></div>
+            <div class="card-icon-wrap"><span class="card-emoji">💰</span></div>
+            <div class="card-content">
+                <div class="card-value">¥<span id="totalSales">0</span></div>
+                <div class="card-label">
+                    <span th:if="${session.language == 'en'}">Total Revenue</span>
+                    <span th:unless="${session.language == 'en'}">总销售额</span>
+                </div>
+            </div>
+            <div class="card-trend"><span class="trend-arrow">↗</span> <span class="trend-text" th:if="${session.language == 'en'}">Revenue</span><span class="trend-text" th:unless="${session.language == 'en'}">营收</span></div>
+        </div>
+        <div class="stat-card card-pink fade-slide-up" style="animation-delay:0.25s">
+            <div class="card-bg-glow"></div>
+            <div class="card-icon-wrap"><span class="card-emoji">📈</span></div>
+            <div class="card-content">
+                <div class="card-value">¥<span id="avgOrderAmount">0</span></div>
+                <div class="card-label">
+                    <span th:if="${session.language == 'en'}">Avg Order Value</span>
+                    <span th:unless="${session.language == 'en'}">平均客单价</span>
+                </div>
+            </div>
+            <div class="card-trend"><span class="trend-arrow">↗</span> <span class="trend-text" th:if="${session.language == 'en'}">Per order</span><span class="trend-text" th:unless="${session.language == 'en'}">每单</span></div>
+        </div>
+        <div class="stat-card card-red fade-slide-up" style="animation-delay:0.30s">
+            <div class="card-bg-glow"></div>
+            <div class="card-icon-wrap"><span class="card-emoji">⏳</span></div>
+            <div class="card-content">
+                <div class="card-value" id="pendingCount">0</div>
+                <div class="card-label">
+                    <span th:if="${session.language == 'en'}">Pending Orders</span>
+                    <span th:unless="${session.language == 'en'}">待发货订单</span>
+                </div>
+            </div>
+            <div class="card-trend"><span class="trend-arrow warning">⚡</span> <span class="trend-text" th:if="${session.language == 'en'}">Urgent</span><span class="trend-text" th:unless="${session.language == 'en'}">待处理</span></div>
+        </div>
+        <div class="stat-card card-warning fade-slide-up" style="animation-delay:0.35s">
+            <div class="card-bg-glow"></div>
+            <div class="card-icon-wrap"><span class="card-emoji">⚠️</span></div>
+            <div class="card-content">
+                <div class="card-value" id="lowStockCount">0</div>
+                <div class="card-label">
+                    <span th:if="${session.language == 'en'}">Low Stock Alert</span>
+                    <span th:unless="${session.language == 'en'}">库存预警</span>
+                </div>
+            </div>
+            <div class="card-trend"><span class="trend-arrow danger">!</span> <span class="trend-text" th:if="${session.language == 'en'}">Needs action</span><span class="trend-text" th:unless="${session.language == 'en'}">需处理</span></div>
+        </div>
+    </div>
+
+    <!-- 图表区域 -->
+    <div class="charts-grid">
+        <!-- 月度销售趋势 -->
+        <div class="chart-card large fade-slide-up" style="animation-delay:0.40s">
+            <div class="chart-topbar"></div>
+            <div class="chart-header">
+                <div class="chart-title-left">
+                    <span class="chart-badge badge-blue">📈</span>
+                    <h3>
+                        <span th:if="${session.language == 'en'}">Monthly Sales Trend</span>
+                        <span th:unless="${session.language == 'en'}">月度销售趋势</span>
+                    </h3>
+                </div>
+                <span class="chart-live-badge">
+                    <span class="live-dot"></span>
+                    <span th:if="${session.language == 'en'}">Live</span>
+                    <span th:unless="${session.language == 'en'}">实时</span>
+                </span>
+            </div>
+            <div class="chart-body">
+                <div id="monthlyChart" class="chart"></div>
+            </div>
+        </div>
+
+        <!-- 订单状态分布 -->
+        <div class="chart-card fade-slide-up" style="animation-delay:0.45s">
+            <div class="chart-topbar topbar-green"></div>
+            <div class="chart-header">
+                <div class="chart-title-left">
+                    <span class="chart-badge badge-green">📊</span>
+                    <h3>
+                        <span th:if="${session.language == 'en'}">Order Status</span>
+                        <span th:unless="${session.language == 'en'}">订单状态</span>
+                    </h3>
+                </div>
+            </div>
+            <div class="chart-body">
+                <div id="orderStatusChart" class="chart"></div>
+            </div>
+        </div>
+
+        <!-- 支付方式分布 -->
+        <div class="chart-card fade-slide-up" style="animation-delay:0.50s">
+            <div class="chart-topbar topbar-purple"></div>
+            <div class="chart-header">
+                <div class="chart-title-left">
+                    <span class="chart-badge badge-purple">💳</span>
+                    <h3>
+                        <span th:if="${session.language == 'en'}">Payment Methods</span>
+                        <span th:unless="${session.language == 'en'}">支付方式</span>
+                    </h3>
+                </div>
+            </div>
+            <div class="chart-body">
+                <div id="paymentChart" class="chart"></div>
+            </div>
+        </div>
+
+        <!-- 商品分类统计 -->
+        <div class="chart-card fade-slide-up" style="animation-delay:0.55s">
+            <div class="chart-topbar topbar-orange"></div>
+            <div class="chart-header">
+                <div class="chart-title-left">
+                    <span class="chart-badge badge-orange">🏷️</span>
+                    <h3>
+                        <span th:if="${session.language == 'en'}">Categories</span>
+                        <span th:unless="${session.language == 'en'}">商品分类</span>
+                    </h3>
+                </div>
+            </div>
+            <div class="chart-body">
+                <div id="categoryChart" class="chart"></div>
+            </div>
+        </div>
+
+        <!-- TOP商品销售排行 -->
+        <div class="chart-card large fade-slide-up" style="animation-delay:0.60s">
+            <div class="chart-topbar topbar-gold"></div>
+            <div class="chart-header">
+                <div class="chart-title-left">
+                    <span class="chart-badge badge-gold">🏆</span>
+                    <h3>
+                        <span th:if="${session.language == 'en'}">Top Selling Products</span>
+                        <span th:unless="${session.language == 'en'}">TOP商品销售排行</span>
+                    </h3>
+                </div>
+            </div>
+            <div class="chart-body">
+                <div id="globeChart" class="chart globe-chart"></div>
+            </div>
+        </div>
+
+        <!-- 订单流向分析 -->
+        <div class="chart-card large fade-slide-up" style="animation-delay:0.65s">
+            <div class="chart-topbar topbar-cyan"></div>
+            <div class="chart-header">
+                <div class="chart-title-left">
+                    <span class="chart-badge badge-cyan">✈️</span>
+                    <h3>
+                        <span th:if="${session.language == 'en'}">Order Flow Analysis</span>
+                        <span th:unless="${session.language == 'en'}">订单流向分析</span>
+                    </h3>
+                </div>
+            </div>
+            <div class="chart-body">
+                <div id="flightChart" class="chart flight-chart"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ============================================================
+       统计数据页面 - 核心样式
+       ============================================================ */
+    #statisticsPanel {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* ---------- 粒子装饰 ---------- */
+    .stats-particles {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 0;
+    }
+    .particle {
+        position: absolute;
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        opacity: 0.3;
+        animation: floatParticle 8s ease-in-out infinite;
+    }
+    .p1 { top: 10%; left: 5%; background: #667eea; animation-delay: 0s; width: 8px; height: 8px; }
+    .p2 { top: 30%; left: 90%; background: #f59e0b; animation-delay: 1.5s; width: 5px; height: 5px; }
+    .p3 { top: 60%; left: 15%; background: #10b981; animation-delay: 3s; width: 7px; height: 7px; }
+    .p4 { top: 80%; left: 80%; background: #ec4899; animation-delay: 4.5s; width: 4px; height: 4px; }
+    .p5 { top: 50%; left: 50%; background: #8b5cf6; animation-delay: 2s; width: 6px; height: 6px; }
+    .p6 { top: 15%; left: 40%; background: #3b82f6; animation-delay: 6s; width: 5px; height: 5px; }
+
+    @keyframes floatParticle {
+        0%, 100% { transform: translateY(0) scale(1); opacity: 0.2; }
+        50% { transform: translateY(-30px) scale(1.5); opacity: 0.5; }
+    }
+
+    /* ---------- 入场动画 ---------- */
+    .fade-slide-down {
+        animation: fadeSlideDown 0.6s ease-out both;
+    }
+    .fade-slide-up {
+        animation: fadeSlideUp 0.5s ease-out both;
+    }
+    @keyframes fadeSlideDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- 标题 ---------- */
+    .stats-header {
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 1;
+    }
+    .stats-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--text-topbar-title, #2c3e50);
+        margin: 0 0 6px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+    }
+    .title-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px; height: 36px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+        font-size: 18px;
+        box-shadow: 0 4px 12px rgba(102,126,234,0.35);
+        animation: pulseGlow 2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 4px 12px rgba(102,126,234,0.35); }
+        50% { box-shadow: 0 4px 20px rgba(102,126,234,0.6); }
+    }
+    .title-glow {
+        display: none;
+        position: absolute;
+        width: 80px; height: 80px;
+        background: radial-gradient(circle, rgba(102,126,234,0.15) 0%, transparent 70%);
+        top: -30px; left: -20px;
+        pointer-events: none;
+    }
+    .stats-subtitle {
+        font-size: 13px;
+        color: var(--text-submenu, #718096);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .subtitle-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: #10b981;
+        display: inline-block;
+        animation: blink 1.5s ease-in-out infinite;
+    }
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+    }
+
+    /* ========== 概览卡片 ========== */
+    .overview-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-card {
+        background: var(--bg-topbar, #fff);
+        border-radius: 14px;
+        padding: 18px 20px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .stat-card:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+    }
+    .stat-card:active {
+        transform: translateY(-2px) scale(1.01);
+    }
+
+    /* 发光背景层 */
+    .card-bg-glow {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.5s;
+        pointer-events: none;
+        border-radius: inherit;
+    }
+    .card-blue .card-bg-glow { background: radial-gradient(circle at 100% 0%, rgba(59,130,246,0.12), transparent 70%); }
+    .card-green .card-bg-glow { background: radial-gradient(circle at 100% 0%, rgba(16,185,129,0.12), transparent 70%); }
+    .card-purple .card-bg-glow { background: radial-gradient(circle at 100% 0%, rgba(139,92,246,0.12), transparent 70%); }
+    .card-orange .card-bg-glow { background: radial-gradient(circle at 100% 0%, rgba(245,158,11,0.12), transparent 70%); }
+    .card-pink .card-bg-glow { background: radial-gradient(circle at 100% 0%, rgba(236,72,153,0.12), transparent 70%); }
+    .card-red .card-bg-glow { background: radial-gradient(circle at 100% 0%, rgba(239,68,68,0.12), transparent 70%); }
+    .card-warning .card-bg-glow { background: radial-gradient(circle at 100% 0%, rgba(245,158,11,0.12), transparent 70%); }
+    .stat-card:hover .card-bg-glow { opacity: 1; }
+
+    /* 彩色顶部光条 */
+    .card-blue    { border-top: 3px solid #3b82f6; }
+    .card-green   { border-top: 3px solid #10b981; }
+    .card-purple  { border-top: 3px solid #8b5cf6; }
+    .card-orange  { border-top: 3px solid #f59e0b; }
+    .card-pink    { border-top: 3px solid #ec4899; }
+    .card-red     { border-top: 3px solid #ef4444; }
+    .card-warning { border-top: 3px solid #f59e0b; }
+
+    .card-icon-wrap {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        position: relative;
+        z-index: 1;
+    }
+    .card-blue .card-icon-wrap    { background: rgba(59,130,246,0.12); }
+    .card-green .card-icon-wrap   { background: rgba(16,185,129,0.12); }
+    .card-purple .card-icon-wrap  { background: rgba(139,92,246,0.12); }
+    .card-orange .card-icon-wrap  { background: rgba(245,158,11,0.12); }
+    .card-pink .card-icon-wrap    { background: rgba(236,72,153,0.12); }
+    .card-red .card-icon-wrap     { background: rgba(239,68,68,0.12); }
+    .card-warning .card-icon-wrap { background: rgba(245,158,11,0.12); }
+
+    .card-emoji { line-height: 1; }
+
+    .card-content { position: relative; z-index: 1; }
+    .card-value {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--text-topbar-title, #2c3e50);
+        margin-bottom: 2px;
+        font-family: 'Arial', sans-serif;
+        letter-spacing: -0.5px;
+    }
+    .card-label {
+        font-size: 12px;
+        color: var(--text-submenu, #718096);
+        letter-spacing: 0.5px;
+        font-weight: 500;
+    }
+    .card-trend {
+        font-size: 11px;
+        color: var(--text-submenu, #94a3b8);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        position: relative;
+        z-index: 1;
+    }
+    .trend-arrow {
+        font-weight: 700;
+        color: #10b981;
+    }
+    .trend-arrow.warning { color: #f59e0b; }
+    .trend-arrow.danger  { color: #ef4444; }
+
+    /* ========== 图表区域 ========== */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 16px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .chart-card {
+        background: var(--bg-topbar, #fff);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .chart-card:hover {
+        box-shadow: 0 8px 28px rgba(0,0,0,0.1);
+        transform: translateY(-3px);
+    }
+    .chart-card.large {
+        grid-column: span 2;
+    }
+
+    /* 顶部装饰条 */
+    .chart-topbar {
+        height: 3px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+    .topbar-green  { background: linear-gradient(90deg, #10b981, #34d399); }
+    .topbar-purple { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+    .topbar-orange { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .topbar-gold   { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .topbar-cyan   { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+
+    .chart-header {
+        padding: 14px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .chart-title-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .chart-title-left h3 {
+        margin: 0;
+        color: var(--text-topbar-title, #2c3e50);
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .chart-badge {
+        width: 28px; height: 28px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    .badge-blue   { background: rgba(59,130,246,0.12); }
+    .badge-green  { background: rgba(16,185,129,0.12); }
+    .badge-purple { background: rgba(139,92,246,0.12); }
+    .badge-orange { background: rgba(245,158,11,0.12); }
+    .badge-gold   { background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(239,68,68,0.1)); }
+    .badge-cyan   { background: rgba(6,182,212,0.12); }
+
+    .chart-live-badge {
+        font-size: 11px;
+        color: #10b981;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .live-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: #10b981;
+        animation: blink 1.2s ease-in-out infinite;
+    }
+
+    .chart-body { padding: 12px; }
+    .chart { width: 100%; height: 300px; }
+    .globe-chart { height: 400px; }
+    .flight-chart { height: 400px; }
+
+    /* ========== 暗色模式 ========== */
+    body.dark-mode #statisticsPanel .stats-title { color: #fff; }
+    body.dark-mode .stat-card {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border-color: rgba(255,255,255,0.05);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    body.dark-mode .stat-card:hover {
+        box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    }
+    body.dark-mode .card-value { color: #fff; }
+    body.dark-mode .card-label { color: #94a3b8; }
+    body.dark-mode .chart-card {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border-color: rgba(255,255,255,0.05);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    body.dark-mode .chart-card:hover {
+        box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    }
+    body.dark-mode .chart-header { border-color: #334155; }
+    body.dark-mode .chart-title-left h3 { color: #fff; }
+    body.dark-mode .particle { opacity: 0.15; }
+
+    /* ========== 响应式 ========== */
+    @media (max-width: 768px) {
+        .charts-grid { grid-template-columns: 1fr; }
+        .chart-card.large { grid-column: span 1; }
+        .overview-cards { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+        .stat-card { padding: 14px 16px; }
+        .card-value { font-size: 20px; }
+        .particle { display: none; }
+    }
+</style>
+
+<!-- 统计图表脚本由adminMain.html中的initStatisticsCharts()统一管理 -->

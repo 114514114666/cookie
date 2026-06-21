@@ -1,0 +1,576 @@
+<!-- page-title: Stock Alert -->
+<div id="stockWarningPanel">
+
+    <!-- ===== 页面标题 ===== -->
+    <div class="sw-header">
+        <h1 class="sw-title">
+            <span th:if="${session.language == 'en'}">📦 Stock Alert Management</span>
+            <span th:unless="${session.language == 'en'}">📦 库存预警管理</span>
+        </h1>
+        <p class="sw-subtitle">
+            <span th:if="${session.language == 'en'}">Monitor low stock products and restock in time</span>
+            <span th:unless="${session.language == 'en'}">监控库存不足的商品，及时补货</span>
+        </p>
+    </div>
+
+    <!-- ===== 阈值设置区域 ===== -->
+    <div class="sw-threshold-bar">
+        <div class="sw-threshold-left">
+            <span class="sw-threshold-label">
+                <span th:if="${session.language == 'en'}">Alert Threshold:</span>
+                <span th:unless="${session.language == 'en'}">预警阈值：</span>
+            </span>
+            <input type="number" id="thresholdInput" class="sw-threshold-input" min="1"
+                th:placeholder="${session.language == 'en' ? 'Enter threshold' : '输入阈值'}">
+            <span class="sw-threshold-unit">
+                <span th:if="${session.language == 'en'}">items</span>
+                <span th:unless="${session.language == 'en'}">件</span>
+            </span>
+            <button id="setThresholdBtn" class="btn-sw-set">
+                <span th:if="${session.language == 'en'}">Set Threshold</span>
+                <span th:unless="${session.language == 'en'}">设定阈值</span>
+            </button>
+        </div>
+        <div class="sw-threshold-right">
+            <span class="sw-threshold-info">
+                <span th:if="${session.language == 'en'}">Current Threshold:</span>
+                <span th:unless="${session.language == 'en'}">当前阈值：</span>
+                <strong id="currentThreshold">10</strong>
+                <span th:if="${session.language == 'en'}">items</span>
+                <span th:unless="${session.language == 'en'}">件</span>
+            </span>
+            <span class="sw-threshold-divider">|</span>
+            <span class="sw-threshold-info">
+                <span th:if="${session.language == 'en'}">Alert Products:</span>
+                <span th:unless="${session.language == 'en'}">预警商品：</span>
+                <strong id="warningCount">0</strong>
+                <span th:if="${session.language == 'en'}">items</span>
+                <span th:unless="${session.language == 'en'}">件</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- ===== 商品列表表格 ===== -->
+    <div class="sw-table-wrap">
+        <table class="sw-table">
+            <thead>
+                <tr>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Product Name</span>
+                        <span th:unless="${session.language == 'en'}">商品名称</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Image</span>
+                        <span th:unless="${session.language == 'en'}">商品图片</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Category</span>
+                        <span th:unless="${session.language == 'en'}">分类</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Stock</span>
+                        <span th:unless="${session.language == 'en'}">库存数量</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Price</span>
+                        <span th:unless="${session.language == 'en'}">单价</span>
+                    </th>
+                    <th>
+                        <span th:if="${session.language == 'en'}">Action</span>
+                        <span th:unless="${session.language == 'en'}">操作</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="stockWarningBody">
+            </tbody>
+        </table>
+
+        <!-- 无数据提示 -->
+        <div id="noData" class="sw-empty" style="display: none;">
+            <div class="sw-empty-icon">📭</div>
+            <div class="sw-empty-text">
+                <span th:if="${session.language == 'en'}">No low stock products</span>
+                <span th:unless="${session.language == 'en'}">暂无库存预警商品</span>
+            </div>
+            <div class="sw-empty-hint">
+                <span th:if="${session.language == 'en'}">All products have sufficient stock</span>
+                <span th:unless="${session.language == 'en'}">所有商品库存充足</span>
+            </div>
+        </div>
+
+        <!-- 加载中提示 -->
+        <div id="loadingData" class="sw-loading">
+            <span th:if="${session.language == 'en'}">⏳ Loading...</span>
+            <span th:unless="${session.language == 'en'}">⏳ 加载中...</span>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== 库存预警页面 - 干净简洁风格（匹配操作日志） ===== */
+#stockWarningPanel {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* 标题 */
+.sw-header {
+    margin-bottom: 20px;
+}
+.sw-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-topbar-title, #2c3e50);
+    margin: 0 0 4px 0;
+}
+.sw-subtitle {
+    font-size: 13px;
+    color: var(--text-submenu, #718096);
+    margin: 0;
+}
+
+/* 阈值设置条 - 卡片风格 */
+.sw-threshold-bar {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.sw-threshold-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.sw-threshold-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-topbar-title, #2c3e50);
+    white-space: nowrap;
+}
+.sw-threshold-input {
+    width: 80px;
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #333;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    transition: all 0.2s;
+}
+.sw-threshold-input:focus {
+    border-color: #3498db;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+}
+.sw-threshold-unit {
+    font-size: 13px;
+    color: #718096;
+}
+.btn-sw-set {
+    padding: 8px 20px;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-sw-set:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(52,152,219,0.3);
+}
+.sw-threshold-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.sw-threshold-info {
+    font-size: 13px;
+    color: #64748b;
+    white-space: nowrap;
+}
+.sw-threshold-info strong {
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 700;
+}
+.sw-threshold-divider {
+    color: #e2e8f0;
+}
+
+/* 表格容器 */
+.sw-table-wrap {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+/* 表格 */
+.sw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.sw-table thead {
+    background: #f8fafc;
+}
+.sw-table th {
+    padding: 12px 14px;
+    text-align: left;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+.sw-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+    vertical-align: middle;
+}
+.sw-table tbody tr:hover {
+    background: #f8fafc;
+}
+.sw-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* 商品名称 */
+.sw-table .goods-name {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+/* 商品缩略图 */
+.sw-table .goods-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    display: block;
+}
+.sw-table .goods-no-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #94a3b8;
+}
+
+/* 库存标签 */
+.sw-table .stock-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+.sw-table .stock-badge small {
+    font-size: 10px;
+    font-weight: 400;
+    opacity: 0.8;
+}
+.sw-table .stock-warning {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+.sw-table .stock-critical {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    animation: swCriticalPulse 1.5s ease-in-out infinite;
+}
+.sw-table .stock-out {
+    background: #fecaca;
+    color: #7f1d1d;
+    border: 1px solid #fca5a5;
+    animation: swCriticalPulse 1s ease-in-out infinite;
+}
+
+@keyframes swCriticalPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+/* 表格内按钮 */
+.btn {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+}
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(52,152,219,0.3);
+}
+.btn-edit-stock {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+}
+.btn-edit-stock:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(16,185,129,0.3);
+}
+
+/* 空状态 */
+.sw-empty {
+    text-align: center;
+    padding: 60px 20px;
+}
+.sw-empty-icon { font-size: 48px; margin-bottom: 12px; }
+.sw-empty-text { font-size: 16px; color: #94a3b8; margin-bottom: 6px; }
+.sw-empty-hint { font-size: 13px; color: #cbd5e1; }
+
+/* 加载中 */
+.sw-loading {
+    text-align: center;
+    padding: 60px 20px;
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+/* ===== 暗色模式适配 ===== */
+body.dark-mode #stockWarningPanel .sw-title { color: #fff; }
+body.dark-mode .sw-threshold-bar { background: #1e293b; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+body.dark-mode .sw-threshold-label { color: #e2e8f0; }
+body.dark-mode .sw-threshold-input { background: #334155; border-color: #475569; color: #e2e8f0; }
+body.dark-mode .sw-threshold-input:focus { border-color: #667eea; background: #1e293b; }
+body.dark-mode .sw-threshold-info { color: #94a3b8; }
+body.dark-mode .sw-threshold-info strong { color: #e2e8f0; }
+body.dark-mode .sw-threshold-divider { color: #334155; }
+body.dark-mode .sw-table-wrap { background: #1e293b; }
+body.dark-mode .sw-table thead { background: #0f172a; }
+body.dark-mode .sw-table th { color: #94a3b8; border-color: #334155; }
+body.dark-mode .sw-table td { border-color: #1e293b; color: #e2e8f0; }
+body.dark-mode .sw-table tbody tr:hover { background: #0f172a; }
+body.dark-mode .sw-table .goods-name { color: #e2e8f0; }
+body.dark-mode .sw-table .goods-no-img { background: #334155; color: #64748b; }
+body.dark-mode .sw-table .goods-thumb { border-color: #475569; }
+body.dark-mode .sw-empty-text { color: #64748b; }
+body.dark-mode .sw-empty-hint { color: #475569; }
+body.dark-mode .sw-loading { color: #64748b; }
+
+@media (max-width: 768px) {
+    .sw-threshold-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .sw-table th:nth-child(3),
+    .sw-table td:nth-child(3) {
+        display: none;
+    }
+}
+</style>
+
+<script>
+    $(document).ready(function() {
+        console.log('[库存预警] 页面初始化');
+        
+        // 加载当前阈值
+        loadCurrentThreshold();
+        
+        // 加载库存预警数据
+        loadStockWarningData();
+        
+        // 设定阈值按钮
+        $('#setThresholdBtn').click(function() {
+            var threshold = $('#thresholdInput').val();
+            if (!threshold || threshold < 1) {
+                alert('请输入有效的阈值（大于0的数字）');
+                return;
+            }
+            setThreshold(threshold);
+        });
+        
+        // 回车键触发设定阈值
+        $('#thresholdInput').keypress(function(e) {
+            if (e.which === 13) {
+                $('#setThresholdBtn').click();
+            }
+        });
+    });
+
+    // 加载当前阈值
+    function loadCurrentThreshold() {
+        $.get('/admin/stock/getThreshold', function(data) {
+            if (data && data.success) {
+                $('#currentThreshold').text(data.threshold);
+                $('#thresholdInput').val(data.threshold);
+            }
+        }).fail(function() {
+            console.log('[库存预警] 获取阈值失败，使用默认值');
+        });
+    }
+
+    // 设定阈值
+    function setThreshold(threshold) {
+        $.post('/admin/stock/setThreshold', {threshold: threshold}, function(data) {
+            if (data && data.success) {
+                $('#currentThreshold').text(data.threshold);
+                $('#warningCount').text(data.lowStockCount);
+                alert('阈值已设置为 ' + data.threshold + ' 件！');
+                // 重新加载数据
+                loadStockWarningData();
+            } else {
+                alert(data.message || '设置失败');
+            }
+        }).fail(function() {
+            alert('设置阈值失败，请重试');
+        });
+    }
+
+    // 加载库存预警数据
+    function loadStockWarningData() {
+        console.log('[库存预警] 加载预警数据...');
+        $('#loadingData').show();
+        $('#noData').hide();
+        $('#stockWarningBody').html('');
+        
+        // 获取当前阈值进行查询
+        $.get('/admin/stock/getThreshold', function(thresholdData) {
+            var threshold = thresholdData && thresholdData.success ? thresholdData.threshold : 10;
+            
+            $.get('/admin/statistics/lowStock', {threshold: threshold}, function(data) {
+                $('#loadingData').hide();
+                
+                if (data && data.success && data.goodsList && data.goodsList.length > 0) {
+                    var html = '';
+                    data.goodsList.forEach(function(goods) {
+                        // 库存等级判断
+                        var stockClass = '';
+                        var stockLevel = '';
+                        if (goods.stock === 0) {
+                            stockClass = 'stock-out';
+                            stockLevel = '已售罄';
+                        } else if (goods.stock <= 3) {
+                            stockClass = 'stock-critical';
+                            stockLevel = '严重不足';
+                        } else {
+                            stockClass = 'stock-warning';
+                            stockLevel = '库存偏低';
+                        }
+                        
+                        // 商品图片
+                        var imgHtml = '';
+                        if (goods.cover && goods.cover !== '' && goods.cover !== '/picture/default.jpg') {
+                            imgHtml = '<img src="' + goods.cover + '" class="goods-thumb" onerror="this.style.display=\'none\'">';
+                        } else {
+                            imgHtml = '<div class="goods-no-img">' + (goods.name ? goods.name.charAt(0) : '?') + '</div>';
+                        }
+                        
+                        html += '<tr>';
+                        html += '<td class="goods-name">' + (goods.name || '未知商品') + '</td>';
+                        html += '<td>' + imgHtml + '</td>';
+                        html += '<td>' + (goods.typeName || '未分类') + '</td>';
+                        html += '<td><span class="stock-badge ' + stockClass + '">' + goods.stock + ' 件 <small>(' + stockLevel + ')</small></span></td>';
+                        html += '<td>' + goods.price + '</td>';
+                        html += '<td><button class="btn btn-edit-stock" onclick="editGoodsStock(' + goods.id + ')">编辑库存</button></td>';
+                        html += '</tr>';
+                    });
+                    $('#stockWarningBody').html(html);
+                    $('#warningCount').text(data.goodsList.length);
+                } else {
+                    $('#stockWarningBody').html('');
+                    $('#noData').show();
+                    $('#warningCount').text('0');
+                }
+            }).fail(function() {
+                $('#loadingData').hide();
+                $('#stockWarningBody').html('');
+                $('#noData').show();
+                $('#warningCount').text('0');
+            });
+        });
+    }
+
+    // 编辑商品库存
+    function editGoodsStock(goodsId) {
+        console.log('[库存预警] 编辑商品库存: ' + goodsId);
+        $.get('/admin/goods/detail', {goodsId: goodsId}, function(response) {
+            if (response) {
+                $('#editGoodsId').val(response.id);
+                $('#editGoodsName').val(response.name);
+                $('#editGoodsPrice').val(response.price);
+                $('#editGoodsStock').val(response.stock);
+                $('#editGoodsDesc').val(response.intro || '');
+
+                // 加载商品类型
+                $.get('/admin/types', function(types) {
+                    var typeSelect = $('#editGoodsType');
+                    typeSelect.empty();
+                    types.forEach(function(type) {
+                        var option = $('<option>').val(type.id).text(type.name);
+                        if (response.type_id === type.id) {
+                            option.attr('selected', 'selected');
+                        }
+                        typeSelect.append(option);
+                    });
+                });
+
+                // 设置现有图片路径
+                $('#editExistingCover').val(response.cover || '/picture/default.jpg');
+                $('#editExistingImage1').val(response.image1 || '/picture/default.jpg');
+                $('#editExistingImage2').val(response.image2 || '/picture/default.jpg');
+
+                // 图片预览
+                var coverImg = $('#editCoverPreview');
+                if (response.cover && response.cover !== '/picture/default.jpg') {
+                    coverImg.attr('src', response.cover); coverImg.show();
+                } else { coverImg.hide(); }
+
+                var img1 = $('#editImage1Preview');
+                if (response.image1 && response.image1 !== '/picture/default.jpg') {
+                    img1.attr('src', response.image1); img1.show();
+                } else { img1.hide(); }
+
+                var img2 = $('#editImage2Preview');
+                if (response.image2 && response.image2 !== '/picture/default.jpg') {
+                    img2.attr('src', response.image2); img2.show();
+                } else { img2.hide(); }
+
+                $('#goodsEditModal').modal('show');
+
+                // 聚焦库存输入框
+                setTimeout(function() {
+                    $('#editGoodsStock').focus().select();
+                }, 300);
+            }
+        }).fail(function() {
+            alert('获取商品信息失败');
+        });
+    }
+</script>

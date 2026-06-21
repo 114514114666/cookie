@@ -1,0 +1,247 @@
+@charset "utf-8";
+
+:root {
+    --warm-red: #ff6b6b;
+    --warm-pink: #ff8fab;
+    --warm-orange: #ffa94d;
+    --warm-yellow: #ffd43b;
+    --warm-coral: #f783ac;
+    --warm-peach: #ffb347;
+    --warm-rose: #ff758c;
+}
+
+@keyframes rainbow-gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 157, 0.4); }
+    50% { box-shadow: 0 0 40px rgba(255, 107, 157, 0.7); }
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+body {
+    font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    background: linear-gradient(135deg, #fff5f5 0%, #fff0f3 50%, #fff8f0 100%);
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+.rainbow-text {
+    background: linear-gradient(90deg, #ff6b6b, #ffa94d, #ffd43b, #ff8fab, #ff6b6b);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: rainbow-gradient 4s ease infinite;
+}
+
+.rainbow-bg {
+    background: linear-gradient(90deg, #ff6b6b, #ffa94d, #ffd43b, #ff8fab, #ff6b6b);
+    background-size: 300% 100%;
+    animation: rainbow-gradient 4s ease infinite;
+}
+
+.warm-gradient {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ffa94d 50%, #ff8fab 100%);
+}
+
+.card-shadow {
+    box-shadow: 0 10px 40px rgba(255, 107, 157, 0.15);
+}
+
+.btn-warm {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ffa94d 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-warm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s ease;
+}
+
+img { 
+    border: 0;
+    border-radius: 8px;
+}
+
+li { 
+    list-style: none;
+}
+
+#container { 
+    clear: both; 
+    width: 1237px; 
+    height: 1200px; 
+    overflow: auto; 
+    margin: 14px auto 0;
+}
+
+.sidebar { 
+    float: left; 
+    width: 320px; 
+    height: 1200px; 
+    overflow: auto;
+}
+
+.sidebar h1 { 
+    clear: both;
+}
+
+.side_list { 
+    height: 250px;
+}
+
+.main { 
+    float: right; 
+    width: 900px; 
+    height: 1200px; 
+    overflow: auto;
+}
+
+.class_type { 
+    background: right 8px; 
+    height: 40px; 
+    padding: 0 0 0 14px;
+}
+
+.content { 
+    float: left; 
+    width: 500px; 
+    border-right: 1px solid #ffd6e0; 
+    margin: 16px 0 0 10px;
+}
+
+.class_date { 
+    font: 12px/20px Arial; 
+    border-bottom: 1px solid #ffd6e0; 
+    margin-right: 10px;
+}
+
+#class_month { 
+    font-weight: 600;
+}
+
+#class_month a { 
+    margin: 0 7px; 
+    *margin: 0 5px;
+}
+
+#class_day { 
+    line-height: 30px;
+}
+
+.classlist { 
+    clear: both; 
+    margin-top: 10px;
+}
+
+.classlist li { 
+    position: relative; 
+    line-height: 22px; 
+    background: 0 10px; 
+    padding: 0 130px 0 8px;
+}
+
+.classlist li.space { 
+    background: none; 
+    height: 22px;
+}
+
+.classlist li span { 
+    position: absolute; 
+    top: -1px; 
+    *top: -4px; 
+    right: 16px;
+}
+
+.picnews { 
+    float: right; 
+    width: 250px; 
+    text-align: center; 
+    margin: 16px 0 0 0;
+}
+
+.picnews li { 
+    margin-bottom: 10px;
+}
+
+#friend { 
+    clear: both; 
+    width: 1237px; 
+    height: 140px; 
+    margin: 0 auto;
+}
+
+.friend_t { 
+    height: 24px; 
+    border: 1px solid #ffd6e0; 
+    background: linear-gradient(135deg, #fff5f5 0%, #fff0f3 100%);
+    padding: 4px 0 0 10px;
+}
+
+.friend_list {
+    line-height: 40px; 
+    height: 110px; 
+    overflow: hidden; 
+    background: linear-gradient(135deg, #fff5f5 0%, #fff0f3 100%);
+    border: 1px solid #ffd6e0; 
+    border-top: 0;
+}
+
+.friend_list ul { 
+    margin: 14px 10px 0;
+}
+
+.friend_list li { 
+    float: left; 
+    margin-right: 10px; 
+    white-space: nowrap;
+}
+
+.friend_list li a {
+    color: #e74c3c;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.friend_list li a:hover {
+    color: #ff6b6b;
+}
+
+#footer { 
+    clear: both; 
+    width: 947px; 
+    margin: 14px auto 0; 
+    text-align: center;
+}
+
+#footer p { 
+    font: 14px/24px Arial; 
+    color: #999;
+}
+
+#footer p.copyright { 
+    color: #666; 
+    margin-top: 15px;
+}

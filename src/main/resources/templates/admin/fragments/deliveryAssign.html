@@ -1,0 +1,248 @@
+<!-- page-title: Assign Delivery -->
+<div id="deliveryAssignPanel">
+
+    <!-- ===== 页面标题 ===== -->
+    <div class="assign-header">
+        <div class="assign-header-left">
+            <h1 class="assign-title">
+                <span th:if="${session.language == 'en'}">🚚 Assign Delivery</span>
+                <span th:unless="${session.language == 'en'}">🚚 分配配送</span>
+            </h1>
+            <p class="assign-subtitle">
+                <span th:if="${session.language == 'en'}">Assign paid orders to delivery riders</span>
+                <span th:unless="${session.language == 'en'}">将已付款订单分配给配送骑手</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== 可分配订单列表 ===== -->
+    <div class="assign-section">
+        <h2 class="assign-section-title">
+            <span th:if="${session.language == 'en'}">📋 Pending Orders</span>
+            <span th:unless="${session.language == 'en'}">📋 待分配订单</span>
+        </h2>
+        <div class="assign-table-wrap">
+            <table class="assign-table">
+                <thead>
+                    <tr>
+                        <th>
+                            <span th:if="${session.language == 'en'}">Order ID</span>
+                            <span th:unless="${session.language == 'en'}">订单号</span>
+                        </th>
+                        <th>
+                            <span th:if="${session.language == 'en'}">Total</span>
+                            <span th:unless="${session.language == 'en'}">金额</span>
+                        </th>
+                        <th>
+                            <span th:if="${session.language == 'en'}">Receiver</span>
+                            <span th:unless="${session.language == 'en'}">收货人</span>
+                        </th>
+                        <th>
+                            <span th:if="${session.language == 'en'}">Address</span>
+                            <span th:unless="${session.language == 'en'}">地址</span>
+                        </th>
+                        <th>
+                            <span th:if="${session.language == 'en'}">Time</span>
+                            <span th:unless="${session.language == 'en'}">下单时间</span>
+                        </th>
+                        <th>
+                            <span th:if="${session.language == 'en'}">Assign Rider</span>
+                            <span th:unless="${session.language == 'en'}">分配骑手</span>
+                        </th>
+                        <th>
+                            <span th:if="${session.language == 'en'}">Action</span>
+                            <span th:unless="${session.language == 'en'}">操作</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${pendingOrders == null || pendingOrders.isEmpty()}">
+                        <td colspan="7">
+                            <div class="assign-empty">
+                                <div class="assign-empty-icon">🎉</div>
+                                <div class="assign-empty-text">
+                                    <span th:if="${session.language == 'en'}">No pending orders</span>
+                                    <span th:unless="${session.language == 'en'}">暂无待分配订单</span>
+                                </div>
+                                <div class="assign-empty-hint">
+                                    <span th:if="${session.language == 'en'}">All orders have been assigned</span>
+                                    <span th:unless="${session.language == 'en'}">所有订单都已分配配送</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:each="order : ${pendingOrders}">
+                        <td><span class="order-id-text" th:text="${order.id}"></span></td>
+                        <td><span class="order-total-text" th:text="'¥' + ${order.total}"></span></td>
+                        <td th:text="${order.name}"></td>
+                        <td class="assign-address" th:text="${order.address}"></td>
+                        <td><span class="order-time" th:text="${order.datetime}"></span></td>
+                        <td>
+                            <select class="assign-rider-select" th:id="'riderSelect_' + ${order.id}">
+                                <option value="">
+                                    <span th:if="${session.language == 'en'}">Select rider...</span>
+                                    <span th:unless="${session.language == 'en'}">请选择骑手...</span>
+                                </option>
+                                <option th:each="rider : ${riders}" th:value="${rider.id}" th:text="${rider.name} + ' (' + ${rider.phone} + ')'"></option>
+                            </select>
+                        </td>
+                        <td>
+                            <button class="btn-assign-submit" th:data-order-id="${order.id}" onclick="assignDelivery(this)">
+                                <span th:if="${session.language == 'en'}">Assign</span>
+                                <span th:unless="${session.language == 'en'}">分配</span>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== 分配配送页面样式 ===== */
+#deliveryAssignPanel {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+.assign-header {
+    margin-bottom: 24px;
+}
+.assign-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-topbar-title, #2c3e50);
+    margin: 0 0 4px 0;
+}
+.assign-subtitle {
+    font-size: 13px;
+    color: var(--text-submenu, #718096);
+    margin: 0;
+}
+.assign-section {
+    margin-bottom: 24px;
+}
+.assign-section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-topbar-title, #2c3e50);
+    margin: 0 0 12px 0;
+}
+.assign-table-wrap {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.assign-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.assign-table thead { background: #f8fafc; }
+.assign-table th {
+    padding: 12px 14px;
+    text-align: left;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.assign-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+.assign-table tbody tr:hover { background: #f8fafc; }
+.assign-table tbody tr:last-child td { border-bottom: none; }
+.assign-address {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.assign-rider-select {
+    padding: 6px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #333;
+    background: #f8fafc;
+    width: 160px;
+    outline: none;
+}
+.assign-rider-select:focus {
+    border-color: var(--accent-color, #3498db);
+}
+.btn-assign-submit {
+    padding: 6px 16px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.btn-assign-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(16,185,129,0.3);
+}
+.order-id-text { color: #3498db; font-weight: 600; font-size: 12px; }
+.order-total-text { color: #f59e0b; font-weight: 700; font-size: 14px; }
+.order-time { color: #64748b; font-size: 12px; }
+.assign-empty {
+    text-align: center;
+    padding: 60px 20px;
+}
+.assign-empty-icon { font-size: 48px; margin-bottom: 12px; }
+.assign-empty-text { font-size: 16px; color: #94a3b8; margin-bottom: 6px; }
+.assign-empty-hint { font-size: 13px; color: #cbd5e1; }
+
+body.dark-mode #deliveryAssignPanel .assign-title { color: #fff; }
+body.dark-mode #deliveryAssignPanel .assign-section-title { color: #fff; }
+body.dark-mode .assign-table-wrap { background: #1e293b; }
+body.dark-mode .assign-table thead { background: #0f172a; }
+body.dark-mode .assign-table th { color: #94a3b8; border-color: #334155; }
+body.dark-mode .assign-table td { border-color: #1e293b; color: #e2e8f0; }
+body.dark-mode .assign-table tbody tr:hover { background: #0f172a; }
+body.dark-mode .assign-rider-select { background: #334155; border-color: #475569; color: #e2e8f0; }
+body.dark-mode .order-time { color: #94a3b8; }
+</style>
+
+<script th:inline="none">
+// 分配配送
+function assignDelivery(btn) {
+    var orderId = $(btn).data('order-id');
+    var riderId = $('#riderSelect_' + orderId).val();
+    
+    if (!riderId) {
+        showErrorMessage('请先选择骑手');
+        return;
+    }
+    
+    if (!confirm('确定要将订单 ' + orderId + ' 分配给该骑手吗？')) {
+        return;
+    }
+    
+    $(btn).prop('disabled', true).text('分配中...');
+    
+    $.post('/admin/delivery/assign/save', {
+        orderId: orderId,
+        riderId: riderId
+    }, function(response) {
+        $(btn).prop('disabled', false).text('分配');
+        if (response.success) {
+            showSuccessMessage(response.message);
+            setTimeout(function() { loadContent('/admin/delivery/assign/fragment'); }, 1000);
+        } else {
+            showErrorMessage(response.message);
+        }
+    }).fail(function() {
+        $(btn).prop('disabled', false).text('分配');
+        showErrorMessage('分配失败');
+    });
+}
+</script>

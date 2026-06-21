@@ -1,0 +1,444 @@
+<!-- page-title: 新增商品 -->
+<div id="goodsAddPanel">
+
+    <!-- ===== 页面标题 ===== -->
+    <div class="ga-header">
+        <div class="ga-header-left">
+            <h1 class="ga-title">
+                <span th:if="${session.language == 'en'}">📦 New Product</span>
+                <span th:unless="${session.language == 'en'}">📦 新增商品</span>
+            </h1>
+            <p class="ga-subtitle">
+                <span th:if="${session.language == 'en'}">Add a new product</span>
+                <span th:unless="${session.language == 'en'}">添加新产品到商店</span>
+            </p>
+        </div>
+        <div class="ga-header-actions">
+            <button class="btn btn-default" onclick="loadContent('/admin/goods/list/fragment')">
+                <span th:if="${session.language == 'en'}">← Back</span>
+                <span th:unless="${session.language == 'en'}">← 返回列表</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== 表单卡片 ===== -->
+    <div class="ga-card">
+        <form id="addGoodsForm" enctype="multipart/form-data">
+
+            <!-- 基本信息 -->
+            <div class="ga-section">
+                <div class="ga-section-title">
+                    <span th:if="${session.language == 'en'}">📋 Basic Info</span>
+                    <span th:unless="${session.language == 'en'}">📋 基本信息</span>
+                </div>
+                <div class="ga-form-row">
+                    <div class="ga-form-group ga-half">
+                        <label class="ga-label">
+                            <span th:if="${session.language == 'en'}">Product Name *</span>
+                            <span th:unless="${session.language == 'en'}">商品名称 *</span>
+                        </label>
+                        <input type="text" class="ga-input" name="name" required
+                               th:placeholder="${session.language == 'en' ? 'Enter product name' : '请输入商品名称'}">
+                    </div>
+                    <div class="ga-form-group ga-half">
+                        <label class="ga-label">
+                            <span th:if="${session.language == 'en'}">Category *</span>
+                            <span th:unless="${session.language == 'en'}">类别 *</span>
+                        </label>
+                        <select class="ga-input" name="type_id" required>
+                            <option value="" th:text="${session.language == 'en' ? 'Select category' : '请选择类别'}"></option>
+                            <option th:each="type : ${types}" th:value="${type.id}" th:text="${type.name}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="ga-form-row">
+                    <div class="ga-form-group ga-half">
+                        <label class="ga-label">
+                            <span th:if="${session.language == 'en'}">Price *</span>
+                            <span th:unless="${session.language == 'en'}">价格 *</span>
+                        </label>
+                        <div class="ga-input-group">
+                            <span class="ga-input-addon">¥</span>
+                            <input type="number" step="0.01" class="ga-input ga-input-no-border" name="price" required
+                                   th:placeholder="${session.language == 'en' ? '0.00' : '0.00'}">
+                        </div>
+                    </div>
+                    <div class="ga-form-group ga-half">
+                        <label class="ga-label">
+                            <span th:if="${session.language == 'en'}">Stock *</span>
+                            <span th:unless="${session.language == 'en'}">库存 *</span>
+                        </label>
+                        <input type="number" min="0" class="ga-input" name="stock" required
+                               th:placeholder="${session.language == 'en' ? '0' : '0'}">
+                    </div>
+                </div>
+
+                <div class="ga-form-group">
+                    <label class="ga-label">
+                        <span th:if="${session.language == 'en'}">Description</span>
+                        <span th:unless="${session.language == 'en'}">商品描述</span>
+                    </label>
+                    <textarea class="ga-input ga-textarea" name="intro" rows="4"
+                              th:placeholder="${session.language == 'en' ? 'Enter product description...' : '请输入商品描述...'}"></textarea>
+                </div>
+            </div>
+
+            <!-- 图片上传 -->
+            <div class="ga-section">
+                <div class="ga-section-title">
+                    <span th:if="${session.language == 'en'}">�️ Images</span>
+                    <span th:unless="${session.language == 'en'}">🖼️ 图片上传</span>
+                </div>
+                <div class="ga-form-row">
+                    <div class="ga-form-group ga-half">
+                        <label class="ga-label">
+                            <span th:if="${session.language == 'en'}">Cover Image</span>
+                            <span th:unless="${session.language == 'en'}">封面图片</span>
+                        </label>
+                        <div class="ga-upload-box">
+                            <input type="file" class="ga-upload-input" name="cover" accept="image/*" onchange="previewImage(this, 'coverPreview')">
+                            <div class="ga-upload-placeholder">
+                                <div class="ga-upload-icon">🖼️</div>
+                                <span th:if="${session.language == 'en'}">Click to upload cover</span>
+                                <span th:unless="${session.language == 'en'}">点击上传封面</span>
+                            </div>
+                        </div>
+                        <img id="coverPreview" src="" alt="封面预览" class="ga-preview-image">
+                    </div>
+                    <div class="ga-form-group ga-half">
+                        <label class="ga-label">
+                            <span th:if="${session.language == 'en'}">Image 1</span>
+                            <span th:unless="${session.language == 'en'}">图片1</span>
+                        </label>
+                        <div class="ga-upload-box">
+                            <input type="file" class="ga-upload-input" name="image1" accept="image/*" onchange="previewImage(this, 'image1Preview')">
+                            <div class="ga-upload-placeholder">
+                                <div class="ga-upload-icon">🖼️</div>
+                                <span th:if="${session.language == 'en'}">Click to upload image</span>
+                                <span th:unless="${session.language == 'en'}">点击上传图片1</span>
+                            </div>
+                        </div>
+                        <img id="image1Preview" src="" alt="图片1预览" class="ga-preview-image">
+                    </div>
+                </div>
+                <div class="ga-form-row">
+                    <div class="ga-form-group ga-half">
+                        <label class="ga-label">
+                            <span th:if="${session.language == 'en'}">Image 2</span>
+                            <span th:unless="${session.language == 'en'}">图片2</span>
+                        </label>
+                        <div class="ga-upload-box">
+                            <input type="file" class="ga-upload-input" name="image2" accept="image/*" onchange="previewImage(this, 'image2Preview')">
+                            <div class="ga-upload-placeholder">
+                                <div class="ga-upload-icon">🖼️</div>
+                                <span th:if="${session.language == 'en'}">Click to upload image</span>
+                                <span th:unless="${session.language == 'en'}">点击上传图片2</span>
+                            </div>
+                        </div>
+                        <img id="image2Preview" src="" alt="图片2预览" class="ga-preview-image">
+                    </div>
+                    <div class="ga-form-group ga-half">
+                        <label class="ga-label">
+                            <span th:if="${session.language == 'en'}">Image Notes</span>
+                            <span th:unless="${session.language == 'en'}">图片说明</span>
+                        </label>
+                        <div class="ga-help-text">
+                            <p>• <span th:if="${session.language == 'en'}">JPG, PNG supported</span><span th:unless="${session.language == 'en'}">支持 JPG、PNG 格式</span></p>
+                            <p>• <span th:if="${session.language == 'en'}">Recommended: 800×800 px</span><span th:unless="${session.language == 'en'}">建议尺寸：800×800 像素</span></p>
+                            <p>• <span th:if="${session.language == 'en'}">Cover will be the main product display</span><span th:unless="${session.language == 'en'}">封面图片将作为商品主图展示</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="ga-form-actions">
+                <button type="button" class="btn ga-btn-cancel" onclick="loadContent('/admin/goods/list/fragment')">
+                    <span th:if="${session.language == 'en'}">Cancel</span>
+                    <span th:unless="${session.language == 'en'}">取消</span>
+                </button>
+                <button type="button" class="btn ga-btn-submit" id="confirmAddBtn">
+                    <span th:if="${session.language == 'en'}">✓ Submit</span>
+                    <span th:unless="${session.language == 'en'}">✓ 确认添加</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* ===== 新增商品页面 - 干净简洁风格（匹配操作日志） ===== */
+#goodsAddPanel {
+    padding: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* 标题 */
+.ga-header {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.ga-header-left {
+    flex: 1;
+}
+.ga-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-topbar-title, #2c3e50);
+    margin: 0 0 4px 0;
+}
+.ga-subtitle {
+    font-size: 13px;
+    color: var(--text-submenu, #718096);
+    margin: 0;
+}
+
+/* 卡片 */
+.ga-card {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    padding: 28px 30px;
+}
+
+/* 分区 */
+.ga-section {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #f1f5f9;
+}
+.ga-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+.ga-section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* 表单行 */
+.ga-form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 16px;
+}
+.ga-form-group {
+    width: 100%;
+    margin-bottom: 4px;
+}
+.ga-form-group.ga-half {
+    width: calc(50% - 10px);
+}
+.ga-label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #334155;
+    font-size: 13px;
+}
+.ga-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #333;
+    background: #f8fafc;
+    outline: none;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+.ga-input:focus {
+    border-color: #3498db;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+}
+.ga-input::placeholder {
+    color: #a0aec0;
+}
+.ga-textarea {
+    resize: vertical;
+    min-height: 100px;
+    font-family: inherit;
+}
+
+/* 输入框组合（价格） */
+.ga-input-group {
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+.ga-input-group:focus-within {
+    border-color: #3498db;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+}
+.ga-input-addon {
+    padding: 10px 14px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 14px;
+    border-right: 1px solid #e2e8f0;
+}
+.ga-input-no-border {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+/* 上传框 */
+.ga-upload-box {
+    position: relative;
+    border: 2px dashed #e2e8f0;
+    border-radius: 10px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fafbfc;
+}
+.ga-upload-box:hover {
+    border-color: #3498db;
+    background: #f0f7ff;
+}
+.ga-upload-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+.ga-upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+.ga-upload-icon {
+    font-size: 32px;
+    line-height: 1;
+}
+.ga-upload-placeholder span {
+    color: #94a3b8;
+    font-size: 13px;
+}
+.ga-preview-image {
+    display: none;
+    max-width: 100%;
+    max-height: 150px;
+    margin-top: 12px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* 帮助文本 */
+.ga-help-text {
+    background: #fffbeb;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #92400e;
+    line-height: 1.8;
+}
+.ga-help-text p {
+    margin: 4px 0;
+}
+
+/* 操作按钮 */
+.ga-form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    justify-content: flex-end;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+.btn {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 24px;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.ga-btn-submit {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+}
+.ga-btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(52,152,219,0.3);
+}
+.ga-btn-cancel {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+.ga-btn-cancel:hover {
+    background: #e2e8f0;
+    color: #334155;
+}
+.btn-default {
+    background: #64748b;
+    color: #fff;
+    padding: 9px 20px;
+}
+.btn-default:hover {
+    background: #475569;
+}
+
+/* ===== 暗色模式适配 ===== */
+body.dark-mode #goodsAddPanel .ga-title { color: #fff; }
+body.dark-mode .ga-card { background: #1e293b; }
+body.dark-mode .ga-section-title { color: #e2e8f0; border-color: #334155; }
+body.dark-mode .ga-label { color: #cbd5e1; }
+body.dark-mode .ga-input { background: #334155; border-color: #475569; color: #e2e8f0; }
+body.dark-mode .ga-input:focus { border-color: #667eea; background: #1e293b; }
+body.dark-mode .ga-input-group { background: #334155; border-color: #475569; }
+body.dark-mode .ga-input-addon { background: #1e293b; color: #94a3b8; border-color: #475569; }
+body.dark-mode .ga-upload-box { border-color: #475569; background: #0f172a; }
+body.dark-mode .ga-upload-box:hover { border-color: #667eea; background: #1a1a2e; }
+body.dark-mode .ga-upload-placeholder span { color: #64748b; }
+body.dark-mode .ga-help-text { background: #2d2d1a; color: #fbbf24; }
+body.dark-mode .ga-form-actions { border-color: #334155; }
+body.dark-mode .ga-btn-cancel { background: #334155; color: #94a3b8; border-color: #475569; }
+body.dark-mode .ga-btn-cancel:hover { background: #475569; color: #e2e8f0; }
+body.dark-mode .ga-section { border-color: #1e293b; }
+
+@media (max-width: 768px) {
+    .ga-form-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .ga-form-group.ga-half {
+        width: 100%;
+    }
+    .ga-card {
+        padding: 20px;
+    }
+    .ga-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>购物车 - 蛋糕系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <link type="text/css" rel="stylesheet" th:href="@{/css/main.css?v=2026052901}">
+    <link type="text/css" rel="stylesheet" th:href="@{/css/zui.min.css?v=2026052901}">
+    <script type="text/javascript" th:src="@{/js/jquery-3.0.0.js?v=2026052901}"></script>
+    <script type="text/javascript" th:src="@{/js/zui.min.js?v=2026052901}"></script>
+
+    <style type="text/css">
+        @keyframes rainbow-gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 157, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(255, 107, 157, 0.7); }
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f3 30%, #fff8f0 60%, #fff0f5 100%);
+            min-height: 100vh;
+        }
+
+        .cart-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .cart-header {
+            background: linear-gradient(90deg, #ff6b6b, #ffa94d, #ffd43b, #ff8fab, #ff6b6b);
+            background-size: 400% 100%;
+            animation: rainbow-gradient 5s ease infinite;
+            color: white;
+            padding: 25px 35px;
+            border-radius: 16px;
+            margin-bottom: 35px;
+            box-shadow: 0 10px 40px rgba(255, 107, 157, 0.3);
+            position: relative;
+        }
+
+        .cart-header h1 {
+            font-size: 32px;
+            margin: 0;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .cart-header .badge {
+            background: rgba(255, 255, 255, 0.9);
+            color: #ff6b6b;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 6px 15px;
+            border-radius: 20px;
+            margin-left: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(255, 107, 157, 0.1);
+        }
+
+        .cart-empty p {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .cart-empty .btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa94d 100%);
+            border: none;
+            padding: 14px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 30px;
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .cart-empty .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.5);
+        }
+
+        .cart-table {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(255, 107, 157, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .cart-table thead {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f3 100%);
+        }
+
+        .cart-table th {
+            padding: 20px 25px;
+            text-align: center;
+            font-weight: 600;
+            color: #ff6b6b;
+            font-size: 15px;
+            border-bottom: 3px solid #ffd6e0;
+        }
+
+        .cart-table td {
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid #f5f5f5;
+            vertical-align: middle;
+            transition: background 0.2s ease;
+        }
+
+        .cart-table tbody tr:hover td {
+            background: #fff8f9;
+        }
+
+        .cart-table .product-image {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .cart-table .product-image:hover {
+            transform: scale(1.1);
+        }
+
+        .cart-table .product-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+            max-width: 220px;
+            margin: 0 auto;
+        }
+
+        .cart-table .product-type {
+            color: #999;
+            font-size: 13px;
+        }
+
+        .cart-table .price {
+            font-size: 20px;
+            color: #ff6b6b;
+            font-weight: 700;
+        }
+
+        .quantity-control {
+            display: inline-flex;
+            align-items: center;
+            border: 2px solid #ffd6e0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .quantity-btn {
+            width: 42px;
+            height: 42px;
+            border: none;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f3 100%);
+            cursor: pointer;
+            font-size: 20px;
+            color: #ff6b6b;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .quantity-btn:hover {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .quantity-input {
+            width: 65px;
+            height: 42px;
+            text-align: center;
+            border: none;
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .cart-summary {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(255, 107, 157, 0.1);
+            padding: 30px 35px;
+            margin-top: 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .cart-summary .total-label {
+            font-size: 18px;
+            color: #666;
+        }
+
+        .cart-summary .total-price {
+            font-size: 36px;
+            color: #ff6b6b;
+            font-weight: 700;
+            margin-left: 15px;
+        }
+
+        .cart-summary .btn-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .cart-summary .btn {
+            padding: 14px 35px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .cart-summary .btn-primary {
+            background: linear-gradient(90deg, #ff6b6b, #ffa94d, #ffd43b, #ff8fab);
+            background-size: 300% 100%;
+            animation: rainbow-gradient 4s ease infinite;
+            border: none;
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+        }
+
+        .cart-summary .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.5);
+        }
+
+        .cart-summary .btn-default {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #ffd6e0;
+        }
+
+        .cart-summary .btn-default:hover {
+            background: #fff0f3;
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .pagination {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .pagination a {
+            display: inline-block;
+            padding: 12px 20px;
+            margin: 0 8px;
+            border: 2px solid #ffd6e0;
+            border-radius: 10px;
+            color: #666;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .pagination a:hover {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f3 100%);
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .pagination .active {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa94d 100%);
+            border-color: #ff6b6b;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+        }
+
+        .pagination a.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .delete-btn {
+            color: #e74c3c;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 8px;
+        }
+
+        .delete-btn:hover {
+            color: white;
+            background: #e74c3c;
+        }
+
+        .modal-content {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(255, 107, 157, 0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(90deg, #ff6b6b, #ffa94d, #ffd43b, #ff8fab);
+            background-size: 300% 100%;
+            animation: rainbow-gradient 5s ease infinite;
+            color: white;
+            border: none;
+            padding: 20px 25px;
+        }
+
+        .modal-header .close {
+            color: white;
+            opacity: 0.9;
+            font-size: 28px;
+        }
+
+        .modal-header .close:hover {
+            opacity: 1;
+        }
+
+        .modal-body {
+            padding: 35px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #ffd6e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.1);
+        }
+
+        .pay-type {
+            margin-bottom: 25px;
+        }
+
+        .pay-type label {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 40px;
+            cursor: pointer;
+            padding: 12px 20px;
+            border: 2px solid #ffd6e0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .pay-type label:hover {
+            border-color: #ff6b6b;
+            background: #fff8f9;
+        }
+
+        .pay-type input[type="radio"]:checked + img {
+            box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.3);
+        }
+
+        .pay-type input[type="radio"] {
+            width: auto;
+            margin-right: 12px;
+            display: none;
+        }
+
+        .pay-type img {
+            vertical-align: middle;
+            width: 100px;
+            height: 35px;
+            object-fit: contain;
+            border-radius: 8px;
+            padding: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .pay-type input[type="radio"]:checked + img {
+            transform: scale(1.1);
+        }
+
+        .modal-footer {
+            padding: 20px 35px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .modal-footer .btn {
+            padding: 12px 35px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-footer .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa94d 100%);
+            border: none;
+            color: white;
+        }
+
+        .modal-footer .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+        }
+
+        .price-section {
+            text-align: right;
+            padding-top: 20px;
+            border-top: 2px solid #ffd6e0;
+            margin-top: 10px;
+        }
+
+        .price-section span {
+            font-size: 24px;
+            color: #ff6b6b;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .cart-header h1 {
+                font-size: 24px;
+            }
+
+            .cart-summary {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .cart-summary .btn-group {
+                width: 100%;
+            }
+
+            .cart-summary .btn {
+                flex: 1;
+            }
+
+            .cart-table th,
+            .cart-table td {
+                padding: 12px 8px;
+                font-size: 13px;
+            }
+
+            .cart-table .product-image {
+                width: 60px;
+                height: 60px;
+            }
+
+            .pay-type label {
+                display: block;
+                margin-bottom: 10px;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="admin/commons::topbar"></div>
+
+    <div class="cart-container">
+        <div class="cart-header">
+            <h1>🛒 我的购物车</h1>
+            <span class="badge" th:text="'共 ' + ${count} + ' 件商品'">共 0 件商品</span>
+        </div>
+
+        <div th:if="${cartList == null || cartList.isEmpty()}" class="cart-empty">
+            <p>🍰 购物车空空如也，快去选购美味蛋糕吧！</p>
+            <a th:href="@{/goods/goodsList}" class="btn">🎁 去购物</a>
+        </div>
+
+        <div th:if="${cartList != null && !cartList.isEmpty()}">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>商品图片</th>
+                        <th>商品名称</th>
+                        <th>商品系列</th>
+                        <th>单价</th>
+                        <th>数量</th>
+                        <th>小计</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="cart : ${cartList}">
+                        <td>
+                            <img th:src="@{${cart.cover}}" 
+                                 class="product-image" 
+                                 th:alt="${cart.name}" />
+                        </td>
+                        <td>
+                            <div class="product-name" th:text="${cart.name}">商品名称</div>
+                        </td>
+                        <td>
+                            <div class="product-type" th:text="${cart.typeName}">商品系列</div>
+                        </td>
+                        <td class="price" th:text="'¥' + ${cart.price}">¥0.00</td>
+                        <td>
+                            <div class="quantity-control">
+                                <a th:href="@{/cart/decreaseAmount(id=${cart.id},currentPage=${currentPage})}" class="quantity-btn">-</a>
+                                <span class="quantity-input" th:text="${cart.amount}">1</span>
+                                <a th:href="@{/cart/increaseAmount(id=${cart.id},currentPage=${currentPage})}" class="quantity-btn">+</a>
+                            </div>
+                        </td>
+                        <td class="price" th:text="'¥' + ${cart.totalPrice}">¥0.00</td>
+                        <td>
+                            <a th:href="@{/cart/delete(id=${cart.id},currentPage=${currentPage})}" 
+                               class="delete-btn" 
+                               onclick="return confirm('确定要删除该商品吗？')">🗑️ 删除</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="cart-summary">
+                <div class="total-row">
+                    <span class="total-label">共 <span th:text="${totalCount}">0</span> 件商品</span>
+                    <span class="total-price">合计：¥<span th:text="${totalPrice}">0.00</span></span>
+                </div>
+                <div class="btn-group">
+                    <a th:href="@{/goods/goodsList}" class="btn btn-default">🛒 继续购物</a>
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#payModal">💳 立即支付</button>
+                </div>
+            </div>
+
+            <div class="pagination">
+                <a th:href="@{/cart/cartList(currentPage=0)}" th:class="${currentPage == 0 ? 'disabled' : ''}">🏠 首页</a>
+                <a th:href="@{/cart/cartList(currentPage=${currentPage - 1})}" th:class="${currentPage == 0 ? 'disabled' : ''}">⬅️ 上一页</a>
+                <a th:each="page : ${#numbers.sequence(0, pageCount - 1)}" 
+                   th:href="@{/cart/cartList(currentPage=${page})}" 
+                   th:class="${currentPage == page ? 'active' : ''}"
+                   th:text="${page + 1}">1</a>
+                <a th:href="@{/cart/cartList(currentPage=${currentPage + 1})}" th:class="${currentPage >= pageCount - 1 ? 'disabled' : ''}">➡️ 下一页</a>
+                <a th:href="@{/cart/cartList(currentPage=${pageCount - 1})}" th:class="${currentPage >= pageCount - 1 ? 'disabled' : ''}">🔚 尾页</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="admin/commons::footbar"></div>
+
+    <div class="modal fade" id="payModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title" style="font-size: 20px; font-weight: 600;">💳 确认支付</h4>
+                </div>
+                <form id="payForm" th:action="@{/cart/pay}" method="post">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>👤 收货人 <span style="color:red;">*</span></label>
+                            <input type="text" name="username" required placeholder="请输入收货人姓名" th:value="${user.name}" />
+                        </div>
+                        <div class="form-group">
+                            <label>📱 收货电话 <span style="color:red;">*</span></label>
+                            <input type="text" name="phone" required placeholder="请输入收货电话" th:value="${user.phone}" />
+                        </div>
+                        <div class="form-group">
+                            <label>📍 收货地址 <span style="color:red;">*</span></label>
+                            <input type="text" name="address" required placeholder="请输入收货地址" th:value="${user.address}" />
+                        </div>
+                        <div class="pay-type">
+                            <label>
+                                <input type="radio" name="paytype" value="1" checked />
+                                <img th:src="@{/images/wechat.jpg}" alt="微信支付" />
+                            </label>
+                            <label>
+                                <input type="radio" name="paytype" value="2" />
+                                <img th:src="@{/images/alipay.jpg}" alt="支付宝支付" />
+                            </label>
+                        </div>
+                        <div class="price-section">
+                            <span>💰 总金额：¥<span th:text="${totalPrice}">0.00</span></span>
+                        </div>
+                        <input type="hidden" name="total" th:value="${totalPrice}" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">❌ 关闭</button>
+                        <button type="button" class="btn btn-primary" onclick="submitPayForm()">✅ 确认支付</button>
+                    </div>
+                </form>
+
+                <script type="text/javascript">
+                    function submitPayForm() {
+                        document.getElementById('payForm').submit();
+                    }
+                </script>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

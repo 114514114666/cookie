@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>消息通知</title>
+    <style>
+        /* ===== 消息通知页面样式 ===== */
+        .notif-page {
+            padding: 0;
+            padding-bottom: 4px;
+        }
+
+        /* 通知列表 */
+        .notif-list {
+            background: var(--card-bg, #fff);
+            border-radius: 0;
+            overflow: hidden;
+        }
+        .notif-list .notif-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 16px;
+            border-bottom: 1px solid #f3f4f6;
+            transition: background 0.15s;
+        }
+        .notif-list .notif-item:active {
+            background: #f9fafb;
+        }
+        .notif-list .notif-item .notif-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-right: 12px;
+        }
+        .notif-list .notif-item .notif-icon.order {
+            background: #fef3c7;
+        }
+        .notif-list .notif-item .notif-icon.system {
+            background: #dbeafe;
+        }
+        .notif-list .notif-item .notif-icon.income {
+            background: #d1fae5;
+        }
+        .notif-list .notif-item .notif-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .notif-list .notif-item .notif-content .notif-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary, #1f2937);
+            line-height: 1.4;
+        }
+        .notif-list .notif-item .notif-content .notif-time {
+            font-size: 12px;
+            color: var(--text-light, #9ca3af);
+            margin-top: 4px;
+        }
+        .notif-list .notif-item .notif-badge {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+            flex-shrink: 0;
+            margin-top: 6px;
+            margin-left: 8px;
+        }
+        .notif-list .notif-item .notif-badge.read {
+            background: transparent;
+        }
+
+        /* 通知头部 */
+        .notif-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px 6px;
+        }
+        .notif-header .notif-header-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary, #1f2937);
+        }
+        .notif-header .notif-clear {
+            font-size: 13px;
+            color: var(--text-secondary, #6b7280);
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 4px 8px;
+        }
+        .notif-header .notif-clear:active { opacity: 0.6; }
+
+        /* 空状态 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            color: var(--text-light, #9ca3af);
+        }
+        .empty-state .empty-icon { font-size: 56px; margin-bottom: 12px; opacity: 0.4; }
+        .empty-state .empty-text { font-size: 15px; }
+    </style>
+</head>
+<body>
+<div class="notif-page">
+    <!-- 通知列表 -->
+    <div class="notif-list" th:if="${notifications != null and !notifications.isEmpty()}">
+        <div class="notif-item" th:each="n : ${notifications}">
+            <!-- 图标 -->
+            <div class="notif-icon" th:classappend="${n.type == 'order'} ? 'order' : (${n.type == 'income'} ? 'income' : 'system')">
+                <span th:text="${n.type == 'order'} ? '📦' : (${n.type == 'income'} ? '💰' : '💬')">📦</span>
+            </div>
+            <!-- 内容 -->
+            <div class="notif-content">
+                <div class="notif-title" th:text="${n.content}">通知内容</div>
+                <div class="notif-time"><span th:text="${n.createTime}">2026-06-21 10:00</span></div>
+            </div>
+            <!-- 未读标记 -->
+            <div class="notif-badge" th:classappend="${n.read ? 'read' : ''}"></div>
+        </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="empty-state" th:if="${notifications == null or notifications.isEmpty()}">
+        <div class="empty-icon">🔔</div>
+        <div class="empty-text">暂无消息通知</div>
+    </div>
+</div>
+<script>
+    (function() {
+        // 预留：加载后可执行的操作
+    })();
+</script>
+</body>
+</html>

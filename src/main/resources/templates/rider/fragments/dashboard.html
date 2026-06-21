@@ -1,0 +1,310 @@
+<!-- page-title: 工作台 -->
+<div id="dashboardPanel">
+    <style>
+        .dash-wrap {
+            padding: 16px 16px 20px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        /* ===== 日期时间 ===== */
+        .dash-datetime {
+            text-align: center;
+            padding: 16px 0 20px;
+        }
+        .dash-datetime .time {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: 1px;
+        }
+        .dash-datetime .date {
+            font-size: 14px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+        /* ===== 在线状态开关 ===== */
+        .dash-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 14px;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            border-radius: 12px;
+            color: #fff;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(245,158,11,0.25);
+        }
+        .dash-status .status-label {
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .dash-status .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            display: inline-block;
+            margin-right: 6px;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+        .dash-status .status-dot.offline {
+            background: #9ca3af;
+            animation: none;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        /* 开关样式 */
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.4);
+            flex-shrink: 0;
+        }
+        .toggle-switch.active {
+            background: rgba(255,255,255,0.9);
+            border-color: rgba(255,255,255,0.8);
+        }
+        .toggle-switch .knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+        .toggle-switch.active .knob {
+            left: 26px;
+            background: #22c55e;
+        }
+        .toggle-switch.loading { opacity: 0.6; pointer-events: none; }
+
+        /* ===== 数据卡片网格 ===== */
+        .dash-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .stat-card:active { transform: scale(0.97); }
+        .stat-card .stat-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+        .stat-card .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        .stat-card .stat-value.orange { color: #f59e0b; }
+        .stat-card .stat-value.blue { color: #3b82f6; }
+        .stat-card .stat-value.green { color: #22c55e; }
+        .stat-card .stat-value.purple { color: #8b5cf6; }
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+        .stat-card.card-span2 {
+            grid-column: span 2;
+        }
+
+        /* ===== 快捷入口 ===== */
+        .dash-quick {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .quick-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            color: #1f2937;
+        }
+        .quick-btn:active { transform: scale(0.97); }
+        .quick-btn.primary {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(245,158,11,0.25);
+        }
+        .quick-btn .q-icon { font-size: 22px; }
+
+        /* ===== 毛玻璃卡片装饰 ===== */
+        .glass-card {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* ===== 适配 ===== */
+        @media (max-width: 360px) {
+            .dash-datetime .time { font-size: 28px; }
+            .stat-card .stat-value { font-size: 22px; }
+        }
+    </style>
+
+    <div class="dash-wrap">
+        <!-- ===== 日期时间 ===== -->
+        <div class="dash-datetime" id="datetimeDisplay">
+            <div class="time" id="currentTime">--:--</div>
+            <div class="date" id="currentDate">----年--月--日 周--</div>
+        </div>
+
+        <!-- ===== 上下线状态开关 ===== -->
+        <div class="dash-status">
+            <div>
+                <span class="status-dot" id="statusDot" th:classappend="${riderOnline == true} ? '' : 'offline'"></span>
+                <span class="status-label" id="statusLabel" th:text="${riderOnline == true} ? '在线接单中' : '已下线'">
+                    在线接单中
+                </span>
+            </div>
+            <div class="toggle-switch active" id="onlineToggle"
+                 th:classappend="${riderOnline == true} ? 'active' : ''"
+                 data-online="${riderOnline == true}">
+                <div class="knob"></div>
+            </div>
+        </div>
+
+        <!-- ===== 数据卡片 ===== -->
+        <div class="dash-stats">
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-value orange" th:text="${todayStats != null ? todayStats.totalOrders : 0}">0</div>
+                <div class="stat-label">今日接单</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🚚</div>
+                <div class="stat-value blue" th:text="${todayStats != null ? todayStats.delivering : 0}">0</div>
+                <div class="stat-label">配送中</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value green" th:text="${todayStats != null ? todayStats.completed : 0}">0</div>
+                <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value purple" th:text="${todayStats != null ? #numbers.formatDecimal(todayStats.income, 0, 2) : '0.00'}">0.00</div>
+                <div class="stat-label">今日收入(元)</div>
+            </div>
+        </div>
+
+        <!-- ===== 快捷入口 ===== -->
+        <div class="dash-quick">
+            <button class="quick-btn primary" onclick="switchTab('delivery', 0)">
+                <span class="q-icon">📦</span>
+                待接单
+            </button>
+            <button class="quick-btn" onclick="switchTab('delivery', 1)">
+                <span class="q-icon">🚚</span>
+                配送中
+            </button>
+        </div>
+    </div>
+
+    <script th:inline="none">
+        (function() {
+            // ===== 时钟 =====
+            function updateClock() {
+                var now = new Date();
+                var h = String(now.getHours()).padStart(2, '0');
+                var m = String(now.getMinutes()).padStart(2, '0');
+                var s = String(now.getSeconds()).padStart(2, '0');
+                var timeEl = document.getElementById('currentTime');
+                var dateEl = document.getElementById('currentDate');
+                if (timeEl) timeEl.textContent = h + ':' + m + ':' + s;
+                if (dateEl) {
+                    var days = ['日', '一', '二', '三', '四', '五', '六'];
+                    var Y = now.getFullYear();
+                    var M = String(now.getMonth() + 1).padStart(2, '0');
+                    var D = String(now.getDate()).padStart(2, '0');
+                    var W = days[now.getDay()];
+                    dateEl.textContent = Y + '年' + M + '月' + D + '日 周' + W;
+                }
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // ===== 在线状态切换 =====
+            var toggle = document.getElementById('onlineToggle');
+            if (toggle) {
+                toggle.addEventListener('click', function() {
+                    if (this.classList.contains('loading')) return;
+                    this.classList.add('loading');
+
+                    var isOnline = this.getAttribute('data-online') === 'true';
+                    var newStatus = !isOnline;
+
+                    $.ajax({
+                        url: '/rider/toggleOnline',
+                        type: 'POST',
+                        data: { online: newStatus ? 1 : 0 },
+                        success: function(res) {
+                            toggle.setAttribute('data-online', String(newStatus));
+                            toggle.classList.toggle('active', newStatus);
+
+                            var dot = document.getElementById('statusDot');
+                            var label = document.getElementById('statusLabel');
+                            if (dot) dot.classList.toggle('offline', !newStatus);
+                            if (label) label.textContent = newStatus ? '在线接单中' : '已下线';
+                        },
+                        error: function() {
+                            new $.zui.Messager('操作失败，请重试', {
+                                icon: 'bell-alt', type: 'warning', placement: 'center'
+                            }).show();
+                        },
+                        complete: function() {
+                            toggle.classList.remove('loading');
+                        }
+                    });
+                });
+            }
+        })();
+
+        // ===== Tab切换函数（供快捷按钮调用） =====
+        function switchTab(tabName, statusFilter) {
+            // 触发父级Tab切换
+            var tabs = parent.document.querySelectorAll('.tab-item');
+            tabs.forEach(function(tab) {
+                if (tab.getAttribute('data-tab') === tabName) {
+                    tab.click();
+                    // 如果传入了状态筛选，通过localStorage传递
+                    if (statusFilter !== undefined) {
+                        try {
+                            sessionStorage.setItem('deliveryStatusFilter', statusFilter);
+                        } catch(e) {}
+                    }
+                }
+            });
+        }
+    </script>
+</div>

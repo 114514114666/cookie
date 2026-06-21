@@ -1,0 +1,443 @@
+<!-- page-title: Category Management -->
+<div id="typeListPanel">
+
+    <!-- ===== 页面标题 ===== -->
+    <div class="type-header">
+        <div class="type-header-left">
+            <h1 class="type-title">
+                <span th:if="${session.language == 'en'}">📋 Category Management</span>
+                <span th:unless="${session.language == 'en'}">📋 分类管理</span>
+            </h1>
+            <p class="type-subtitle">
+                <span th:if="${session.language == 'en'}">Manage product categories</span>
+                <span th:unless="${session.language == 'en'}">管理店铺商品分类</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== 操作栏 ===== -->
+    <div class="type-action-bar">
+        <button class="btn-type-add" onclick="showAddTypeModal()">
+            <span th:if="${session.language == 'en'}">+ Add Category</span>
+            <span th:unless="${session.language == 'en'}">+ 新增分类</span>
+        </button>
+    </div>
+
+    <!-- ===== 分类表格 ===== -->
+    <div class="type-table-wrap">
+        <table class="type-table">
+            <thead>
+                <tr>
+                    <th class="col-type-id">
+                        <span th:if="${session.language == 'en'}">ID</span>
+                        <span th:unless="${session.language == 'en'}">分类ID</span>
+                    </th>
+                    <th class="col-type-name">
+                        <span th:if="${session.language == 'en'}">Name</span>
+                        <span th:unless="${session.language == 'en'}">分类名称</span>
+                    </th>
+                    <th class="col-type-action">
+                        <span th:if="${session.language == 'en'}">Action</span>
+                        <span th:unless="${session.language == 'en'}">操作</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 数据行 -->
+                <tr th:if="${typeList != null && !typeList.isEmpty()}" th:each="type : ${typeList}">
+                    <td class="col-type-id"><span class="type-id-text" th:text="${type.id}"></span></td>
+                    <td class="col-type-name"><span class="type-name-text" th:text="${type.name}"></span></td>
+                    <td class="col-type-action">
+                        <div class="action-btns">
+                            <button class="btn-type-action btn-type-edit edit-type-btn" th:data-type-id="${type.id}" th:data-type-name="${type.name}">
+                                <span th:if="${session.language == 'en'}">Edit</span>
+                                <span th:unless="${session.language == 'en'}">修改</span>
+                            </button>
+                            <button class="btn-type-action btn-type-delete delete-type-btn" th:data-type-id="${type.id}" th:data-type-name="${type.name}">
+                                <span th:if="${session.language == 'en'}">Delete</span>
+                                <span th:unless="${session.language == 'en'}">删除</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <!-- 空状态 -->
+                <tr th:if="${typeList == null || typeList.isEmpty()}">
+                    <td colspan="3">
+                        <div class="type-empty">
+                            <div class="type-empty-icon">📂</div>
+                            <div class="type-empty-text">
+                                <span th:if="${session.language == 'en'}">No categories</span>
+                                <span th:unless="${session.language == 'en'}">暂无分类数据</span>
+                            </div>
+                            <div class="type-empty-hint">
+                                <span th:if="${session.language == 'en'}">Click "Add Category" to add your first category</span>
+                                <span th:unless="${session.language == 'en'}">点击"新增分类"添加第一个分类</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== 添加分类弹窗 ===== -->
+<div class="modal fade" id="addTypeModal" tabindex="-1" role="dialog" aria-labelledby="addTypeModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="type-modal-content">
+            <div class="type-modal-header">
+                <h4 class="type-modal-title" id="addTypeModalLabel">
+                    <span th:if="${session.language == 'en'}">Add Category</span>
+                    <span th:unless="${session.language == 'en'}">新增分类</span>
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="type-modal-body">
+                <div class="form-group">
+                    <label class="type-modal-label">
+                        <span th:if="${session.language == 'en'}">Category Name</span>
+                        <span th:unless="${session.language == 'en'}">分类名称</span>
+                    </label>
+                    <input type="text" class="type-modal-input" id="addTypeName"
+                        th:placeholder="${session.language == 'en' ? 'Enter category name' : '请输入分类名称'}">
+                </div>
+            </div>
+            <div class="type-modal-footer">
+                <button type="button" class="btn-type-modal btn-type-modal-cancel" data-dismiss="modal">
+                    <span th:if="${session.language == 'en'}">Cancel</span>
+                    <span th:unless="${session.language == 'en'}">取消</span>
+                </button>
+                <button type="button" class="btn-type-modal btn-type-modal-confirm" id="confirmAddTypeBtn">
+                    <span th:if="${session.language == 'en'}">Confirm</span>
+                    <span th:unless="${session.language == 'en'}">确认添加</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 修改分类弹窗 ===== -->
+<div class="modal fade" id="editTypeModal" tabindex="-1" role="dialog" aria-labelledby="editTypeModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="type-modal-content">
+            <div class="type-modal-header type-modal-header-edit">
+                <h4 class="type-modal-title" id="editTypeModalLabel">
+                    <span th:if="${session.language == 'en'}">Edit Category</span>
+                    <span th:unless="${session.language == 'en'}">修改分类</span>
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="type-modal-body">
+                <input type="hidden" id="editTypeId">
+                <div class="form-group">
+                    <label class="type-modal-label">
+                        <span th:if="${session.language == 'en'}">Category Name</span>
+                        <span th:unless="${session.language == 'en'}">分类名称</span>
+                    </label>
+                    <input type="text" class="type-modal-input" id="editTypeName"
+                        th:placeholder="${session.language == 'en' ? 'Enter category name' : '请输入分类名称'}">
+                </div>
+            </div>
+            <div class="type-modal-footer">
+                <button type="button" class="btn-type-modal btn-type-modal-cancel" data-dismiss="modal">
+                    <span th:if="${session.language == 'en'}">Cancel</span>
+                    <span th:unless="${session.language == 'en'}">取消</span>
+                </button>
+                <button type="button" class="btn-type-modal btn-type-modal-confirm" id="confirmEditTypeBtn">
+                    <span th:if="${session.language == 'en'}">Confirm</span>
+                    <span th:unless="${session.language == 'en'}">确认修改</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== 分类管理页面样式 - 干净简洁风格 ===== */
+#typeListPanel {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* 标题 */
+.type-header {
+    margin-bottom: 20px;
+}
+.type-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-topbar-title, #2c3e50);
+    margin: 0 0 4px 0;
+}
+.type-subtitle {
+    font-size: 13px;
+    color: var(--text-submenu, #718096);
+    margin: 0;
+}
+
+/* 操作栏 */
+.type-action-bar {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* 新增分类按钮 */
+.btn-type-add {
+    padding: 8px 20px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-type-add:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(16,185,129,0.3);
+}
+
+/* 表格容器 */
+.type-table-wrap {
+    background: var(--bg-topbar, #fff);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+/* 表格 */
+.type-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.type-table thead {
+    background: #f8fafc;
+}
+.type-table th {
+    padding: 12px 14px;
+    text-align: left;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+.type-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+    vertical-align: middle;
+}
+.type-table tbody tr:hover {
+    background: #f8fafc;
+}
+.type-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* 列宽 */
+.col-type-id { width: 100px; }
+.col-type-name { width: auto; }
+.col-type-action { width: 180px; }
+
+/* 分类ID */
+.type-id-text {
+    color: #3498db;
+    font-weight: 600;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+}
+
+/* 分类名称 */
+.type-name-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1e293b;
+}
+
+/* 操作按钮组 */
+.action-btns {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+/* 操作按钮 */
+.btn-type-action {
+    padding: 5px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-type-action:hover {
+    transform: translateY(-1px);
+}
+.btn-type-edit {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+}
+.btn-type-edit:hover {
+    box-shadow: 0 3px 8px rgba(52,152,219,0.3);
+}
+.btn-type-delete {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+}
+.btn-type-delete:hover {
+    box-shadow: 0 3px 8px rgba(239,68,68,0.3);
+}
+
+/* 空状态 */
+.type-empty {
+    text-align: center;
+    padding: 60px 20px;
+}
+.type-empty-icon { font-size: 48px; margin-bottom: 12px; }
+.type-empty-text { font-size: 16px; color: #94a3b8; margin-bottom: 6px; }
+.type-empty-hint { font-size: 13px; color: #cbd5e1; }
+
+/* ===== 弹窗样式 ===== */
+.type-modal-content {
+    border-radius: 12px;
+    overflow: hidden;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    background: var(--bg-topbar, #fff);
+}
+.type-modal-header {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-bottom: none;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.type-modal-header-edit {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+}
+.type-modal-title {
+    color: #fff;
+    font-weight: 700;
+    font-size: 17px;
+    margin: 0;
+}
+.type-modal-header .close {
+    color: #fff;
+    opacity: 0.8;
+    font-size: 24px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+.type-modal-header .close:hover {
+    opacity: 1;
+}
+.type-modal-body {
+    padding: 24px;
+}
+.type-modal-label {
+    color: var(--text-topbar-title, #2c3e50);
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: block;
+    font-size: 14px;
+}
+.type-modal-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #333;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+    transition: all 0.2s;
+}
+.type-modal-input:focus {
+    border-color: var(--accent-color, #3498db);
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+    background: #fff;
+}
+.type-modal-footer {
+    border-top: 1px solid #f1f5f9;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.btn-type-modal {
+    padding: 8px 22px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-type-modal:hover {
+    transform: translateY(-1px);
+}
+.btn-type-modal-cancel {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+.btn-type-modal-cancel:hover {
+    background: #e2e8f0;
+    color: #334155;
+}
+.btn-type-modal-confirm {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff;
+}
+.btn-type-modal-confirm:hover {
+    box-shadow: 0 3px 10px rgba(52,152,219,0.3);
+}
+
+/* 暗色模式适配 */
+body.dark-mode #typeListPanel .type-title { color: #fff; }
+body.dark-mode .type-action-bar { background: #1e293b; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+body.dark-mode .type-table-wrap { background: #1e293b; }
+body.dark-mode .type-table thead { background: #0f172a; }
+body.dark-mode .type-table th { color: #94a3b8; border-color: #334155; }
+body.dark-mode .type-table td { border-color: #1e293b; color: #e2e8f0; }
+body.dark-mode .type-table tbody tr:hover { background: #0f172a; }
+body.dark-mode .type-id-text { color: #60a5fa; }
+body.dark-mode .type-name-text { color: #e2e8f0; }
+body.dark-mode .type-empty-text { color: #64748b; }
+body.dark-mode .type-empty-hint { color: #475569; }
+/* 弹窗暗色 */
+body.dark-mode .type-modal-content { background: #1e293b; }
+body.dark-mode .type-modal-label { color: #e2e8f0; }
+body.dark-mode .type-modal-input { background: #334155; border-color: #475569; color: #e2e8f0; }
+body.dark-mode .type-modal-input:focus { border-color: #667eea; background: #1e293b; }
+body.dark-mode .type-modal-footer { border-color: #334155; }
+body.dark-mode .btn-type-modal-cancel { background: #334155; color: #94a3b8; border-color: #475569; }
+body.dark-mode .btn-type-modal-cancel:hover { background: #475569; color: #e2e8f0; }
+
+@media (max-width: 768px) {
+    .col-type-id { display: none; }
+    .type-action-bar { justify-content: center; }
+    .action-btns { flex-direction: column; gap: 4px; }
+}
+</style>
